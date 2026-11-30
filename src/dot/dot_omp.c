@@ -2,7 +2,9 @@
  * D1 - dot_reduce: parallel for + reduction(+:s), schedule(static).
  * D2 - dot_partial: tu chia khoi, tong rieng trong thanh ghi, 1 thread gop.
  * D3 - dot_partial_fs: nhu D2 nhung cong thang vao mang tong rieng SAT NHAU (false sharing).
- * D3b - dot_partial_pad: doi chung cua D3, giong het D3 nhung moi o dem 64 byte (khong false sharing). */
+ * D3b - dot_partial_pad: doi chung cua D3, giong het D3 nhung moi o dem 64 byte (khong false sharing).
+ * D4 - dot_atomic: moi phan tu mot phep atomic vao mot bien chung (phan vi du).
+ * D5 - dot_simd: nhu D1 them simd (vector hoa trong moi thread). */
 #include "compat.h"
 #include "dot.h"
 
@@ -168,6 +170,56 @@ double dot_partial_pad(const float *a, const float *b, size_t n, timing_t *tm) {
         tm->t_compute = t2 - t1;
         tm->t_merge   = t3 - t2;
         tm->t_total   = t3 - t0;
+    }
+    return s;
+}
+
+/* D4 - phan vi du: moi phan tu mot phep atomic vao MOT bien chung s.
+ * Phep nhan van song song, nhung moi phep cong phai doi den luot: x86 khong co lenh cong atomic
+ * cho double nen trinh bien dich dung vong lap lock cmpxchg (doc, tinh, thu ghi, thu lai neu thread
+ * khac da ghi truoc). Ngay 1 thread da cham vi moi phan tu mot lenh lock; nhieu thread cang cham vi
+ * cung gianh 1 cache line chua s. Khac D3: D3 moi thread o rieng (khong can atomic), D4 cung 1 bien. */
+double dot_atomic(const float *a, const float *b, size_t n, timing_t *tm) {
+    double t0 = omp_get_wtime();
+
+    double s = 0.0;
+    #pragma omp parallel for schedule(static)
+    for (size_t i = 0; i < n; i++) {
+        double p = (double)a[i] * (double)b[i];        /* nhan song song binh thuong */
+        #pragma omp atomic
+        s += p;                                        /* cong vao bien chung: moi lan mot thread */
+    }
+    double t1 = omp_get_wtime();
+
+    if (tm) {
+        tm->t_io      = 0.0;
+        tm->t_init    = 0.0;
+        tm->t_compute = t1 - t0;
+        tm->t_merge   = 0.0;   /* cong thang vao s, khong co buoc gop rieng */
+        tm->t_total   = t1 - t0;
+    }
+    return s;
+}
+
+/* D5 - nhu D1 nhung them simd: moi thread con dung lenh vector (AVX2: 4 double/lenh).
+ * Khong co simd, -O3 khong tu vector hoa vi doi thu tu cong so thuc lam lech chu so cuoi;
+ * pragma simd cho phep doi thu tu do. Loi ich lon nhat khi it thread hoac du lieu nam trong cache;
+ * n lon va nhieu thread thi khoang cach thu hep (cham gioi han bang thong bo nho). */
+double dot_simd(const float *a, const float *b, size_t n, timing_t *tm) {
+    double t0 = omp_get_wtime();
+
+    double s = 0.0;
+    #pragma omp parallel for simd schedule(static) reduction(+ : s)
+    for (size_t i = 0; i < n; i++)
+        s += (double)a[i] * (double)b[i];
+    double t1 = omp_get_wtime();
+
+    if (tm) {
+        tm->t_io      = 0.0;
+        tm->t_init    = 0.0;
+        tm->t_compute = t1 - t0; /* nhu D1: gom ca buoc gop do runtime lo */
+        tm->t_merge   = 0.0;
+        tm->t_total   = t1 - t0;
     }
     return s;
 }

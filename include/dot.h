@@ -18,6 +18,7 @@ double dot_reduce(const float *a, const float *b, size_t n, timing_t *tm); /* D1
 double dot_partial(const float *a, const float *b, size_t n, timing_t *tm); /* D2 - C: tong rieng, chia va gop thu cong */
 double dot_partial_fs(const float *a, const float *b, size_t n, timing_t *tm); /* D3 - C: tong rieng sat nhau: false sharing */
 double dot_partial_pad(const float *a, const float *b, size_t n, timing_t *tm); /* D3b - C: nhu D3 nhung dem 64 byte/o: doi chung */
-/* D4.. (atomic, simd) se khai bao them o day */
+double dot_atomic(const float *a, const float *b, size_t n, timing_t *tm); /* D4 - C: atomic moi phan tu vao 1 bien chung */
+double dot_simd(const float *a, const float *b, size_t n, timing_t *tm); /* D5 - C: nhu D1 them simd (vector hoa) */
 
 #endif

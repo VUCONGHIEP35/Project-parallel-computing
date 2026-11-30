@@ -188,6 +188,8 @@ double dot_xxx(const float *a, const float *b, size_t n, timing_t *tm);
 | `dot_partial` | D2, tự chia khối `[lo, hi)` cho từng thread, tổng riêng trong biến cục bộ, ghi 1 lần vào mảng đệm 64 byte, 1 thread gộp. Tách được `t_init` / `t_compute` / `t_merge` | có |
 | `dot_partial_fs` | D3, phản ví dụ: như D2 nhưng cộng thẳng vào `part[id]` (`volatile`) mỗi vòng lặp và các ô `part[]` sát nhau (8 byte), nên nhiều thread chung một cache line: false sharing. Kết quả đúng, chỉ chậm | có |
 | `dot_partial_pad` | D3b, đối chứng của D3: giống hệt D3 (cùng `volatile`, cộng thẳng vào `part[id]` mỗi vòng lặp) nhưng mỗi ô đệm 64 byte, nên mỗi thread một cache line riêng. `T(D3) − T(D3b)` là tác hại riêng của false sharing, `T(D3b) − T(D2)` là cái giá của `volatile` | có |
+| `dot_atomic` | D4, phản ví dụ: mọi thread cộng thẳng vào **một biến chung** `s`, mỗi phần tử một `#pragma omp atomic`. x86 không có lệnh cộng atomic cho `double` nên dùng vòng `lock cmpxchg`: chậm ngay ở 1 thread và càng nhiều thread càng chậm. Kết quả đúng nhưng thứ tự cộng không cố định. `t_merge = 0`. Trong `tests/test_dot.c` chỉ lặp 3 lần (phương án khác 20) vì rất chậm | có |
+| `dot_simd` | D5, như D1 nhưng `parallel for simd reduction(+:s)`: mỗi thread dùng thêm lệnh vector (AVX2, 4 `double`/lệnh). Không có `simd`, `-O3` không tự vector hóa vì đổi thứ tự cộng số thực. Nhanh hơn D1 rõ nhất khi ít thread hoặc dữ liệu nằm trong cache; khi `n` lớn và nhiều thread, khoảng cách thu hẹp vì chạm giới hạn băng thông bộ nhớ. Thứ tự cộng khác D0 | có |
 
 ### Đối chiếu kết quả
 
@@ -249,7 +251,7 @@ timestamp,host,kernel,variant,n,bins,dist,threads,schedule,run,t_io,t_conv,t_ini
 | Cột | Ý nghĩa với tích vô hướng |
 |---|---|
 | `timestamp`, `host`, `kernel` | như `hist_bench` |
-| `variant` | tên hàm (`dot_seq`, `dot_reduce`, `dot_partial`, `dot_partial_fs`, `dot_partial_pad`) |
+| `variant` | tên hàm (`dot_seq`, `dot_reduce`, `dot_partial`, `dot_partial_fs`, `dot_partial_pad`, `dot_atomic`, `dot_simd`) |
 | `n` | số phần tử mỗi vector |
 | `bins` | luôn `0` (không áp dụng) |
 | `dist` | luôn `uniform` (`a` seed `S`, `b` seed `S+1`) |
