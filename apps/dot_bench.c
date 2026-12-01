@@ -47,6 +47,8 @@ static const struct { const char *name; dot_fn fn; } VARIANTS[] = {
     { "dot_partial",    dot_partial },
     { "dot_partial_fs", dot_partial_fs },
     { "dot_partial_pad", dot_partial_pad },
+    { "dot_atomic",     dot_atomic },
+    { "dot_simd",       dot_simd },
     /* them phuong an moi o day (cung ten ham) */
 };
 #define NVAR (sizeof VARIANTS / sizeof VARIANTS[0])

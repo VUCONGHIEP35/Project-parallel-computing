@@ -1,5 +1,5 @@
 /* Test tich vo huong (C). Chay: make test
- * D0 (dot_seq) va cac phuong an song song trong bang VARIANTS (D1-D3), doi chieu voi tong Kahan:
+ * D0 (dot_seq) va cac phuong an song song trong bang VARIANTS (D1-D5), doi chieu voi tong Kahan:
  * sai so tuong doi < 1e-9. Them phuong an moi vao VARIANTS de duoc doi chieu. */
 #include "dataset.h"
 #include "dot.h"
@@ -93,12 +93,16 @@ static void test_uniform(void) {
     dataset_free(&ONE);
 }
 
-/* Cac phuong an song song can doi chieu voi D0. Them phuong an moi vao day. */
-static const struct { const char *name; dot_fn f; } VARIANTS[] = {
-    { "dot_reduce", dot_reduce },
-    { "dot_partial", dot_partial },
-    { "dot_partial_fs", dot_partial_fs },
-    { "dot_partial_pad", dot_partial_pad },
+/* Cac phuong an song song can doi chieu voi D0. Them phuong an moi vao day.
+ * reps: so lan lap phep so voi Kahan de bat race. D4 (atomic) cham ~10-90 ns/phan tu nen chi
+ * lap 3 lan: atomic dung tu thiet ke, race do TSan tren CI kiem chat hon. */
+static const struct { const char *name; dot_fn f; int reps; } VARIANTS[] = {
+    { "dot_reduce", dot_reduce, 20 },
+    { "dot_partial", dot_partial, 20 },
+    { "dot_partial_fs", dot_partial_fs, 20 },
+    { "dot_partial_pad", dot_partial_pad, 20 },
+    { "dot_atomic", dot_atomic, 3 },
+    { "dot_simd", dot_simd, 20 },
 };
 #define NVARIANTS (sizeof VARIANTS / sizeof VARIANTS[0])
 
@@ -140,13 +144,14 @@ static void test_variants(void) {
             snprintf(msg, sizeof msg, "T=%d: a[i]=i, b[i]=1 -> n(n-1)/2", T);
             CHECK(f(ai, bi, M, NULL) == (double)M * (M - 1) / 2, msg);
 
-            /* so voi Kahan, lap 20 lan de bat race */
+            /* so voi Kahan, lap reps lan de bat race */
             int ok = 1;
-            for (int r = 0; r < 20; r++) {
+            for (int r = 0; r < VARIANTS[v].reps; r++) {
                 double got = f(A.x, B.x, N, NULL);
                 if (fabs(got - ref) / fabs(ref) >= 1e-9) ok = 0;
             }
-            snprintf(msg, sizeof msg, "T=%d: sai so tuong doi so voi Kahan < 1e-9 (20 lan)", T);
+            snprintf(msg, sizeof msg, "T=%d: sai so tuong doi so voi Kahan < 1e-9 (%d lan)", T,
+                     VARIANTS[v].reps);
             CHECK(ok, msg);
 
             timing_t tm;
