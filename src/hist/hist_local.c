@@ -4,7 +4,7 @@
  *   V3b hist_local_parmerge : chia cac bin cho cac thread cung gop (song song)
  *   E7  hist_local_nopad    : nhu V3b nhung KHONG padding (stride = bins), de do false sharing
  * Ca ba dung chung buoc cap phat + dem (local_count). V3a/V3b chi khac buoc gop;
- * V3b/nopad chi khac stride. */
+ * V3b/nopad chi khac stride (V3b: dem 64 byte + 256 byte trong). */
 #include "hist.h"
 #include "compat.h"
 
@@ -14,16 +14,21 @@
 
 #define CACHE_LINE 64
 #define PER_LINE (CACHE_LINE / sizeof(uint64_t))   /* 8 bo dem / cache line */
+#define GAP (256 / sizeof(uint64_t))               /* 32 bo dem = 256 byte trong giua hai mang */
 
 /* Cap phat + xoa T histogram cuc bo (t_init), roi moi thread dem vao mang cua minh (t_compute).
  * Tra ve mang local gom T mang, mang t bat dau tai local + t * stride. Nguoi goi giai phong.
- * pad = 1: stride lam tron len boi so cua 8 -> moi mang bat dau o dau cache line, tranh false sharing.
+ * pad = 1: stride lam tron len boi so cua 8 -> moi mang bat dau o dau cache line, tranh false sharing;
+ *          cong them GAP vi chi dem du 64 byte la chua du: voi bins = 16, 32 va du lieu ngau nhien,
+ *          hai mang sat nhau van cham khoang 2 lan (nhieu kha nang do prefetch phan cung keo cache line
+ *          cua thread ben canh ve). Cach 256 byte thi het.
  * pad = 0: stride = bins, cac mang nam sat nhau -> bins nho thi nhieu thread ghi chung mot cache line
  *          (bins = 4: 2 thread / line; bins = 1: 8 thread / line). Ket qua van dung, chi cham. */
 static uint64_t *local_count(const float *x, size_t n, int bins, int pad,
                              int *T_out, size_t *stride_out, double *t1, double *t2) {
     const int T = omp_get_max_threads();
-    const size_t stride = pad ? ((size_t)bins + PER_LINE - 1) / PER_LINE * PER_LINE : (size_t)bins;
+    const size_t stride = pad ? ((size_t)bins + PER_LINE - 1) / PER_LINE * PER_LINE + GAP
+                              : (size_t)bins;
     uint64_t *local = xaligned_alloc(CACHE_LINE, (size_t)T * stride * sizeof *local);
     if (!local) abort();
 
