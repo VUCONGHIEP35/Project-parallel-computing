@@ -5,7 +5,7 @@
 - Người sử dụng: Hiếu
 - Công cụ/mô hình: Claude Opus 5.5
 - Mục đích:  ánh xạ Zipf vào [0,1) để bin 0 ≈ 38% (s = 1,5) với mọi B; sinh 10^8 phần tử đủ nhanh; normal cho cùng dữ liệu trên mọi máy
-- Tóm tắt prompt: Hoàn thiện phân phối đảo bit, onebin, sorted và test
+- Tóm tắt prompt: Hướng dẫn viết phân phối đảo bit, onebin, sorted và test
 
 
 ### A2
