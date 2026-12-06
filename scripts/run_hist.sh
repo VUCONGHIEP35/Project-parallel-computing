@@ -5,6 +5,8 @@
 #   PILOT=b scripts/run_hist.sh E2      # pilot nho tren may minh   -> results/pilot/b/
 #
 # Thi nghiem: E1 (C), E2 (B), E3 (A), E4 (B), E5 (A). E7 cho hist_local_nopad.
+#   E8 (B): V5 hist_partition so voi V1, V3b, V4 theo B va phan phoi.
+#   E8K (B): quet kich thuoc khoi cua V5 (HIST_PART_SHIFT = SHIFT_LIST), moi s mot file CSV.
 # Ghi de bang bien moi truong (danh sach cach nhau bang dau cach):
 #   N_LIST     vd "1e6 1e7"        BINS_LIST  vd "16 256"       T_LIST  vd "1 2 4 8"
 #   RUNS       so lan do (mac dinh 7, pilot 3)
@@ -12,14 +14,15 @@
 #   IMG_LIST   canh anh vuong cho E5, vd "1024 4096"
 #   DATA_DIR   noi de anh PGM cua E5 (mac dinh ~/data)
 #   MAX_MB     bo qua cau hinh can nhieu bo nho hon (mac dinh 2500)
+#   SHIFT_LIST log2 kich thuoc khoi cho E8K, vd "12 14 16" (mac dinh 11..17)
 #   BIN, OUT_DIR  thu muc chua hist_bench / noi ghi CSV
 # Yeu cau: da chay `make` (dung build/release/bin/hist_bench, gen_data).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 EXP=${1:-}
-case "$EXP" in E1|E2|E3|E4|E5|E7) ;; *)
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+case "$EXP" in E1|E2|E3|E4|E5|E7|E8|E8K) ;; *)
+  sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 
 BIN=${BIN:-build/release/bin}
@@ -100,6 +103,16 @@ case "$EXP" in
     fi
     ARGS=(--dist uniform --n "$(csv ${N_LIST:-$BIG_N})" --bins "$(csv ${BINS_LIST:-1 4 16 256})"
           --threads "$(csv ${T_LIST:-$(t_sweep)})" --variants hist_local_parmerge,hist_local_nopad) ;;
+  E8)  # V5 chia khoi hai luot. B quanh diem giao (V5 tu goi V3b khi B <= 2^16) den 2^22;
+       # zipf/onebin de do mat can bang tai o buoc 4. V5 can them n*4 byte (mang tam).
+    ARGS=(--dist uniform,zipf1.1,zipf1.5,onebin --n "$(csv ${N_LIST:-1e7 $BIG_N})"
+          --bins "$(csv ${BINS_LIST:-65536 131072 262144 1048576 4194304})" --threads "$(csv ${T_LIST:-$P})"
+          --variants hist_seq,hist_atomic,hist_local_parmerge,hist_omp_reduce,hist_partition) ;;
+  E8K) # kich thuoc khoi BLK = 2^s. CSV khong co cot s -> moi s mot file E8K_s<s>_<gio>.csv.
+       # Dat HIST_PART_SHIFT thi V5 luon chia khoi (bo nguong 2^16), nen chi dung B > 2^17.
+    ARGS=(--dist uniform,zipf1.5 --n "$(csv ${N_LIST:-1e7})"
+          --bins "$(csv ${BINS_LIST:-262144 1048576 4194304})" --threads "$(csv ${T_LIST:-$P})"
+          --variants hist_partition) ;;
 esac
 
 mkdir -p "$OUT_DIR"
@@ -115,5 +128,13 @@ fi
 
 echo "$EXP: P=$P nproc=$NPROC RUNS=$RUNS OMP_PLACES=$OMP_PLACES OMP_PROC_BIND=$OMP_PROC_BIND" >&2
 echo "$BENCH ${ARGS[*]} --runs $RUNS" >&2
+if [ "$EXP" = E8K ]; then
+  for s in ${SHIFT_LIST:-11 12 13 14 15 16 17}; do
+    OUT=$OUT_DIR/E8K_s${s}_${STAMP}.csv
+    HIST_PART_SHIFT=$s "$BENCH" "${ARGS[@]}" --runs "$RUNS" --max-mb "${MAX_MB:-2500}" > "$OUT"
+    echo "Xong s=$s: $OUT ($(($(wc -l < "$OUT") - 1)) dong)" >&2
+  done
+  exit 0
+fi
 "$BENCH" "${ARGS[@]}" --runs "$RUNS" --max-mb "${MAX_MB:-2500}" > "$OUT"
 echo "Xong: $OUT ($(($(wc -l < "$OUT") - 1)) dong)" >&2

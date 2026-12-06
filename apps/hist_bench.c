@@ -51,6 +51,7 @@ static const struct { const char *name; hist_fn fn; } VARIANTS[] = {
     { "hist_local_parmerge", hist_local_parmerge },
     { "hist_omp_reduce",     hist_omp_reduce },
     { "hist_local_nopad",    hist_local_nopad },   /* chi cho E7 */
+    { "hist_partition",      hist_partition },     /* V5 */
     /* them phuong an moi o day (cung ten ham) */
 };
 #define NVAR (sizeof VARIANTS / sizeof VARIANTS[0])
@@ -152,6 +153,9 @@ static int bad = 0;   /* so dong ok = 0 */
 /* Do moi (bins, threads, variant) tren mot bo du lieu da nap. */
 static void bench_dataset(const config_t *c, const dataset_t *ds, const char *dname,
                           double t_io, double t_conv) {
+    int has_partition = 0;
+    for (int iv = 0; iv < c->nv; iv++)
+        if (VARIANTS[c->var[iv]].fn == hist_partition) has_partition = 1;
     for (int ib = 0; ib < c->nb; ib++) {
         const int bins = c->bins[ib];
         uint64_t *ref = malloc((size_t)bins * sizeof *ref);
@@ -165,8 +169,9 @@ static void bench_dataset(const config_t *c, const dataset_t *ds, const char *dn
 
         for (int it = 0; it < c->nt; it++) {
             const int T = c->threads[it];
-            /* du lieu + ref + out + T histogram cuc bo (V3) hoac T ban sao (V4) */
-            double mb = ((double)ds->n * sizeof(float) +
+            /* du lieu + ref + out + T histogram cuc bo (V3) hoac T ban sao (V4)
+             * + mang tam n * 4 byte neu do hist_partition (V5) */
+            double mb = ((double)ds->n * sizeof(float) * (has_partition ? 2 : 1) +
                          (double)(T + 3) * ((bins + 7) / 8 * 8) * sizeof(uint64_t)) / (1 << 20);
             if (mb > c->max_mb) {
                 fprintf(stderr, "bo qua %s n=%zu bins=%d T=%d: can ~%.0f MiB > %.0f\n",
