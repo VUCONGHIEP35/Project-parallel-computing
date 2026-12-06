@@ -107,6 +107,7 @@ static const struct { const char *name; hist_fn fn; } VARIANTS[] = {
     { "hist_local_parmerge (V3b)", hist_local_parmerge },
     { "hist_omp_reduce (V4)",      hist_omp_reduce },
     { "hist_local_nopad (E7)",     hist_local_nopad },
+    { "hist_partition (V5)",       hist_partition },
 };
 #define NVAR (sizeof VARIANTS / sizeof VARIANTS[0])
 
@@ -205,6 +206,37 @@ static void test_bin_of(void) {
     }
 }
 
+/* V5 hist_partition: duong chia khoi (bins > BLK). run_tests.sh chay them mot lan voi
+ * HIST_PART_SHIFT=6 (BLK = 64) de moi bins > 64 o cac test tren cung di qua duong nay. */
+static void test_partition(void) {
+    char msg[128];
+    /* bins khong chia het cho BLK (khoi cuoi thieu), n < so thread, n = 0, NaN/inf */
+    const int BINS[] = { 65, 1000, 70001, (1 << 16) + 1, 1 << 20 };
+    float x[40];
+    for (int i = 0; i < 40; i++) x[i] = (float)((i * 7919) % 40) / 40.0f;
+    x[1] = NAN; x[2] = INFINITY; x[3] = -1.0f; x[4] = 0.99999994f;
+    const size_t NS[] = { 0, 1, 5, 40 };
+    int ok = 1;
+    for (size_t k = 0; k < sizeof BINS / sizeof BINS[0]; k++) {
+        int bins = BINS[k];
+        uint64_t *want = malloc((size_t)bins * sizeof *want);
+        uint64_t *got  = malloc((size_t)bins * sizeof *got);
+        for (size_t j = 0; j < sizeof NS / sizeof NS[0]; j++) {
+            hist_seq(x, NS[j], bins, want, NULL);
+            memset(got, 0xFF, (size_t)bins * sizeof *got);
+            hist_partition(NS[j] ? x : NULL, NS[j], bins, got, NULL);
+            if (memcmp(want, got, (size_t)bins * sizeof *got) != 0) {
+                printf("    hist_partition sai: bins = %d, n = %zu\n", bins, NS[j]);
+                ok = 0;
+            }
+        }
+        free(want); free(got);
+    }
+    snprintf(msg, sizeof msg, "hist_partition (V5): bins le, n = 0/1/5/40, NaN/inf khop V0 (HIST_PART_SHIFT=%s)",
+             getenv("HIST_PART_SHIFT") ? getenv("HIST_PART_SHIFT") : "mac dinh");
+    CHECK(ok, msg);
+}
+
 int main(void) {
     printf("test_hist: bin_of, V0 hist_seq va %zu ban trong VARIANTS\n", NVAR);
     test_bin_of();
@@ -214,6 +246,7 @@ int main(void) {
     test_uniform();
     test_variants_small();
     test_variants_dists();
+    test_partition();
     printf(fail ? "KET QUA: LOI\n" : "KET QUA: DAT\n");
     return fail;
 }

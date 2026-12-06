@@ -14,6 +14,17 @@ for t in "$DIR"/*; do
       FAIL=$((FAIL+1))
     fi
   done
+  # V5 hist_partition: ep khoi nho (64 bin) de test duong chia khoi voi moi bins > 64
+  if [ "$(basename "$t")" = test_hist ]; then
+    for T in 1 4; do
+      if out=$(HIST_PART_SHIFT=6 OMP_NUM_THREADS=$T "$t" 2>&1); then PASS=$((PASS+1));
+      else
+        echo "  [FAIL] test_hist voi HIST_PART_SHIFT=6 OMP_NUM_THREADS=$T"
+        printf '%s\n' "$out" | grep -v '^  \[OK\]' | tail -n 40 | sed 's/^/      /'
+        FAIL=$((FAIL+1))
+      fi
+    done
+  fi
 done
 echo "Test: $PASS dat, $FAIL truot"
 [ $FAIL -eq 0 ]

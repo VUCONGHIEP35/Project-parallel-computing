@@ -35,5 +35,6 @@ void hist_local_serial(const float *x, size_t n, int bins, uint64_t *out, timing
 void hist_local_parmerge(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm); /* V3b - B */
 void hist_omp_reduce(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm);     /* V4  - B */
 void hist_local_nopad(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm);    /* E7: V3b khong padding - B */
+void hist_partition(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm);      /* V5: chia khoi hai luot - B */
 
 #endif
