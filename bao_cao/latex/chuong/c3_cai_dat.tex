@@ -1,0 +1,50 @@
+% =====================================================================
+%  CHƯƠNG 3. CÀI ĐẶT — Người viết: B – Hiệp · khoảng 5 trang
+% =====================================================================
+\chapter{CÀI ĐẶT}\label{chuong:caidat}
+
+\ghichu{[B – Hiệp · khoảng 5 trang] Mỗi đoạn mã tối đa 15 dòng, chỉ giữ phần chính.
+Mã chèn bằng môi trường \texttt{lstlisting} có \texttt{caption} (ra “Mã 3.1”), xem mẫu trong README.}
+
+\section{Cấu trúc chương trình}\label{muc:cautruc}
+\ghichu{Thư mục, giao diện chung \texttt{hist\_fn}, mọi phương án cùng chữ ký nên thay nhau được.}
+
+\begin{table}[htbp]
+  \caption{Các phương án cài đặt histogram}\label{bang:phuongan}
+  \chotrong{Bảng 3.1 — điền nội dung}
+\end{table}
+
+
+\section{Bản tuần tự V0}\label{muc:v0}
+\ghichu{Tính bin, kẹp $x = 1$ về bin cuối. Mã 3.1.}
+
+
+\section{Đồng bộ trực tiếp: V1 và V2}\label{muc:v1v2}
+\ghichu{\texttt{atomic} và \texttt{critical}. Mã do A viết, B hỏi lại A trước khi mô tả. Mã 3.2.}
+
+
+\section{Mảng cục bộ: V3a và V3b}\label{muc:v3}
+\ghichu{Ba pha: khởi tạo, đếm, gộp. Mỗi luồng tự khởi tạo mảng của mình.
+Mã 3.3 rút gọn từ \texttt{hist\_local.c}.}
+
+
+\section{Reduction của OpenMP: V4}\label{muc:v4}
+\ghichu{\texttt{reduction(+:out[:bins])}, vì sao cần cấp phát trên heap.
+$t_\text{merge} = 0$ vì thời gian gộp nằm trong $t_\text{compute}$. Mã 3.4.}
+
+
+\section{Tránh chia sẻ giả}\label{muc:chiasegia}
+\ghichu{Đệm 64 byte, rồi vì sao thêm 256 byte. Chỉ nêu thiết kế, số liệu để ở mục~\ref{muc:khoangdem}.}
+
+\hinh{hinh_3_1.png}{Bố trí các mảng cục bộ trong bộ nhớ: căn 64 byte và khoảng trống 256 byte giữa hai mảng}{hinh:botri}
+
+
+\section{Kiểm thử}\label{muc:kiemthu}
+\ghichu{So từng bin với V0 ở 1, 2, 4, 8 luồng; các ca biên; TSan; CI.
+Kết quả \texttt{make test}: 16 đạt, 0 lỗi.}
+
+\begin{table}[htbp]
+  \caption{Các ca kiểm thử và kết quả}\label{bang:kiemthu}
+  \chotrong{Bảng 3.2 — điền nội dung}
+\end{table}
+

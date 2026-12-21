@@ -1,0 +1,48 @@
+% =====================================================================
+%  Trang bìa — dựng theo bìa của file Word chung.
+%  Lề bìa: trái 2,5 · phải 2 · trên 2 · dưới 2 cm. Không đánh số trang.
+%  Sửa chữ trên bìa trong thong_tin.tex, không sửa ở đây.
+% =====================================================================
+\newgeometry{top=2cm,bottom=2cm,left=2.5cm,right=2cm}
+\begin{titlepage}
+\centering
+\setlength{\parskip}{0pt}
+
+{\fontsize{14}{17}\selectfont\bfseries \truong\par
+ \khoa\par}
+
+\IfFileExists{\filelogo}
+  {\vspace{0.8cm}\includegraphics[height=3.2cm]{\filelogo}\par\vspace{0.6cm}}
+  {\vspace{4.6cm}}
+
+{\fontsize{18}{22}\selectfont\bfseries \loaibaocao\par}
+\vspace{6pt}
+{\fontsize{14}{17}\selectfont\bfseries \hocphan\par}
+\vspace{24pt}
+
+\vspace{1.2cm}
+{\fontsize{16}{20}\selectfont\bfseries \tendetai\par}
+\vspace{6pt}
+{\fontsize{14}{17}\selectfont \phude\par}
+\vspace{30pt}
+
+\vspace{1.2cm}
+{\fontsize{14}{17}\selectfont\bfseries \nhom\par}
+\vspace{6pt}
+\begin{tabular}{@{}p{7.76cm}@{}p{3.53cm}@{}}
+  \normalsize \tvMotTen & \normalsize \tvMotMSSV \\
+  \normalsize \tvHaiTen & \normalsize \tvHaiMSSV \\
+  \normalsize \tvBaTen  & \normalsize \tvBaMSSV  \\
+\end{tabular}\par
+\vspace{16pt}
+{\normalsize Mã lớp: \malop\par}
+
+\vfill
+\begin{tabular}{@{}>{\raggedleft\arraybackslash}p{5.5cm}@{\hspace{0.3cm}}>{\raggedright\arraybackslash}p{8.5cm}@{}}
+  \normalsize\bfseries Giảng viên giảng dạy: & \normalsize \giangvien \\
+\end{tabular}\par
+
+\vfill
+{\normalsize\bfseries \noithoigian\par}
+\end{titlepage}
+\restoregeometry

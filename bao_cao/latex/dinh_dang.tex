@@ -1,0 +1,220 @@
+% =====================================================================
+%  dinh_dang.tex — Toàn bộ định dạng của báo cáo (tương đương các style
+%  trong file Word chung). Người viết chương KHÔNG sửa file này; cần đổi
+%  định dạng thì báo người giữ khung.
+%
+%  Biên dịch bằng XeLaTeX (xem README.md).
+% =====================================================================
+
+% ---------- Font: Times New Roman 13, mã nguồn Consolas 10,5 -----------
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{TeX Gyre Termes}}   % thay thế khi máy không có TNR (Linux, Overleaf)
+\IfFontExistsTF{Consolas}
+  {\setmonofont{Consolas}}
+  {\setmonofont{DejaVu Sans Mono}[Scale=0.92]}
+
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath}
+\usepackage{unicode-math}           % công thức dùng chung font với chữ
+\IfFontExistsTF{TeX Gyre Termes Math}
+  {\setmathfont{TeX Gyre Termes Math}}{}
+% Số thập phân trong công thức viết 8{,}9 (ngoài công thức cứ gõ 8,9).
+
+% Cỡ chữ nội dung 13 pt, giãn dòng như Word "Multiple 1,1"
+\makeatletter
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{13}{16.5}%
+  \abovedisplayskip 6\p@ \@plus2\p@ \@minus2\p@
+  \abovedisplayshortskip 3\p@ \@plus2\p@
+  \belowdisplayskip \abovedisplayskip
+  \belowdisplayshortskip 3\p@ \@plus2\p@
+  \let\@listi\@listI}
+\normalsize
+\makeatother
+\newcommand{\comuoihai}{\fontsize{12}{14.4}\selectfont}   % 12 pt: chú thích, bảng, mục lục
+
+% ---------- Trang: A4, lề trái 3,5 · phải 2,5 · trên 2 · dưới 2 cm ----------
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3.5cm,right=2.5cm,
+            footskip=1.1cm]{geometry}
+
+% ---------- Đoạn văn: đều hai bên, không thụt đầu dòng, cách trước 3 pt ------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt}
+\usepackage{microtype}
+\usepackage{setspace}
+
+% ---------- Màu, bảng, hình ----------
+\usepackage{xcolor}
+\usepackage{graphicx}
+% Thư mục tìm hình: hinh/ (của LaTeX), ../so_do/ (sơ đồ vẽ tay), ../../results/figures/ (plot.py)
+\newcommand{\thumuchinh}{{hinh/}{../so_do/}{../../results/figures/}}
+\expandafter\graphicspath\expandafter{\thumuchinh}
+\usepackage{float}
+\usepackage{booktabs,array,tabularx,multirow,longtable}
+\usepackage{etoolbox}
+% Chữ trong bảng: 12 pt, giãn dòng 1,0 (style "Bang" trong Word)
+\AtBeginEnvironment{tabular}{\comuoihai\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\comuoihai\setstretch{1}}
+\AtBeginEnvironment{longtable}{\comuoihai\setstretch{1}}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}  % chữ căn trái
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}   % số căn phải
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ---------- Chú thích: 12 pt nghiêng, căn giữa; hình ở dưới, bảng ở trên -----
+\usepackage{caption}
+\DeclareCaptionFont{xam}{\color[HTML]{404040}}
+\captionsetup{font={it,xam},labelfont={it,xam},labelsep=period,
+              justification=centering,skip=6pt}
+\captionsetup[figure]{position=bottom}
+\captionsetup[table]{position=top}
+\DeclareCaptionFont{cochu}{\comuoihai}
+\captionsetup{font+=cochu}
+\usepackage{subcaption}
+
+% Số hình, bảng, công thức đánh theo chương: Hình 5.3, Bảng 4.1, (2.1)
+% (lớp report đã làm sẵn).
+
+% ---------- Mã nguồn: Consolas 10,5, nền xám nhạt (style "Code") ----------
+\usepackage{listings}
+\lstset{
+  language=C,
+  basicstyle=\fontsize{10.5}{12.6}\selectfont\ttfamily,
+  backgroundcolor=\color[HTML]{F2F2F2},
+  keywordstyle=\bfseries,
+  commentstyle=\itshape\color[HTML]{595959},
+  columns=fullflexible, keepspaces=true,
+  frame=none, framesep=4pt, xleftmargin=4pt, xrightmargin=4pt,
+  aboveskip=6pt, belowskip=6pt,
+  showstringspaces=false, tabsize=4, breaklines=true,
+  captionpos=t, numberbychapter=true,
+  extendedchars=true,
+}
+\AtBeginDocument{\renewcommand{\lstlistingname}{Mã}}
+
+% ---------- Tiêu đề chương, mục (Heading 1/2/3) ----------
+\usepackage[explicit]{titlesec}
+\setcounter{secnumdepth}{2}   % không đánh số quá 3 cấp: 1 · 1.1 · 1.1.1
+\setcounter{tocdepth}{1}      % mục lục: chương và mục 1.1 (như Word)
+
+% Heading 1: "CHƯƠNG 1. TÊN CHƯƠNG" — đậm, căn giữa, sang trang mới
+\titleformat{\chapter}[block]
+  {\centering\bfseries\normalsize}{}{0pt}{CHƯƠNG \thechapter. #1}
+\titleformat{name=\chapter,numberless}[block]
+  {\centering\bfseries\normalsize}{}{0pt}{#1}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+
+% Heading 2: "1.1  Tên mục" — đậm, căn trái
+\titleformat{\section}[hang]
+  {\bfseries\normalsize}{\thesection}{1em}{#1}
+\titleformat{name=\section,numberless}[hang]
+  {\bfseries\normalsize}{}{0pt}{#1}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+
+% Heading 3: "1.1.1  Tên mục nhỏ" — đậm
+\titleformat{\subsection}[hang]
+  {\bfseries\normalsize}{\thesubsection}{1em}{#1}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+% ---------- Mục lục, danh mục hình, danh mục bảng ----------
+\usepackage[titles]{tocloft}
+\renewcommand{\cftdot}{.}
+\renewcommand{\cftdotsep}{1.5}
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftchappresnum}{CHƯƠNG }
+\renewcommand{\cftchapaftersnum}{.}
+\newlength{\dodaichuong}
+\AtBeginDocument{\settowidth{\dodaichuong}{\bfseries\comuoihai CHƯƠNG 9.\ }%
+  \setlength{\cftchapnumwidth}{\dodaichuong}}
+\renewcommand{\cftchapfont}{\bfseries\comuoihai}
+\renewcommand{\cftchappagefont}{\bfseries\comuoihai}
+\setlength{\cftbeforechapskip}{5pt}
+\renewcommand{\cftsecfont}{\comuoihai}
+\renewcommand{\cftsecpagefont}{\comuoihai}
+\setlength{\cftsecindent}{0.4cm}
+\setlength{\cftsecnumwidth}{1cm}
+\renewcommand{\cftfigfont}{\comuoihai}
+\renewcommand{\cftfigpagefont}{\comuoihai}
+\renewcommand{\cftfigpresnum}{Hình }
+\renewcommand{\cftfigaftersnum}{.}
+\setlength{\cftfignumwidth}{2cm}
+\setlength{\cftfigindent}{0pt}
+\renewcommand{\cfttabfont}{\comuoihai}
+\renewcommand{\cfttabpagefont}{\comuoihai}
+\renewcommand{\cfttabpresnum}{Bảng }
+\renewcommand{\cfttabaftersnum}{.}
+\setlength{\cfttabnumwidth}{2.1cm}
+\setlength{\cfttabindent}{0pt}
+\setlength{\cftbeforefigskip}{3pt}
+\setlength{\cftbeforetabskip}{3pt}
+
+% Tên các danh mục (Title trong Word)
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{MỤC LỤC}%
+  \renewcommand{\listfigurename}{DANH MỤC HÌNH VẼ}%
+  \renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}%
+  \renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+}
+
+% ---------- Số trang: giữa, cuối trang ----------
+\pagestyle{plain}
+
+% ---------- Liên kết, tham chiếu ----------
+\usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
+\usepackage{bookmark}
+
+% =====================================================================
+%  LỆNH DÙNG CHUNG — xem bảng tóm tắt trong README.md
+% =====================================================================
+
+% Ghi chú cho người viết (chữ nghiêng xám, giống style "Ghi chu" trong Word).
+% Trước khi nộp: đặt \hienghichufalse trong main.tex là ẩn hết.
+\newif\ifhienghichu
+\newcommand{\ghichu}[1]{\ifhienghichu\par
+  {\comuoihai\itshape\color[HTML]{7F7F7F}#1\par}\fi}
+
+% Ô chờ: chỗ chưa có nội dung (bảng chưa điền, hình chưa vẽ…).
+% Luôn hiện, kể cả khi ẩn ghi chú, để không lỡ nộp bản còn thiếu.
+\newcommand{\chotrong}[1]{\par\noindent
+  \fcolorbox[HTML]{BFBFBF}{F7F7F7}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+    \centering\comuoihai\itshape\color[HTML]{7F7F7F}\rule{0pt}{2.2em}#1\rule[-1em]{0pt}{0pt}}}\par}
+
+% Chèn hình: \hinh[độ rộng]{tên file có đuôi}{chú thích}{nhãn}
+% Ví dụ: \hinh{hinh_5_1_report.png}{Tăng tốc theo số luồng…}{hinh:tangtoc}
+% Hình rộng 15–16 cm (mặc định 15 cm). File tìm trong các thư mục ở \thumuchinh.
+% Nếu chưa có file thì hiện ô chờ thay vì báo lỗi.
+\newif\ifcohinh
+\makeatletter
+\newcommand{\kiemtrahinh}[1]{\cohinhfalse
+  \expandafter\@tfor\expandafter\hinh@thumuc\expandafter:\expandafter=\thumuchinh\do
+    {\IfFileExists{\hinh@thumuc#1}{\cohinhtrue}{}}}
+\makeatother
+\newcommand{\hinh}[4][15cm]{%
+  \begin{figure}[htbp]
+    \centering
+    \kiemtrahinh{#2}%
+    \ifcohinh
+      \includegraphics[width=#1,height=0.42\textheight,keepaspectratio]{#2}%
+    \else
+      \chotrong{Chưa có file hình: \texttt{\detokenize{#2}}}%
+    \fi
+    \caption{#3}\label{#4}
+  \end{figure}}
+
+% Tiêu đề không đánh số nhưng có trong mục lục (TÀI LIỆU THAM KHẢO, PHỤ LỤC)
+\newcommand{\chuongkhongso}[1]{%
+  \chapter*{#1}\phantomsection\addcontentsline{toc}{chapter}{#1}}
+
+% Phụ lục: \phuluc{A}{Phân công và đóng góp}
+% Hình, bảng trong phụ lục đánh số A.1, A.2…
+\newcommand{\phuluc}[2]{%
+  \section*{PHỤ LỤC #1. #2}%
+  \phantomsection\addcontentsline{toc}{section}{PHỤ LỤC #1. #2}%
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}%
+  \renewcommand{\thetable}{#1.\arabic{table}}%
+  \renewcommand{\theequation}{#1.\arabic{equation}}}

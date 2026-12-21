@@ -1,0 +1,16 @@
+# File trung gian của LaTeX
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.log
+*.toc
+*.xdv
+*.synctex.gz
+*.run.xml
+*.bcf
+# PDF chỉ đưa lên khi nộp
+main.pdf

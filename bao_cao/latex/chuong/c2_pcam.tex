@@ -1,0 +1,48 @@
+% =====================================================================
+%  CHƯƠNG 2. THIẾT KẾ THEO PHƯƠNG PHÁP PCAM
+%  Người viết: B – Hiệp (riêng mục 2.5 là C – Huy, file c2_5_pcam_tich_vo_huong.tex)
+%  Khoảng 6 trang
+% =====================================================================
+\chapter{THIẾT KẾ THEO PHƯƠNG PHÁP PCAM}\label{chuong:pcam}
+
+\ghichu{[B – Hiệp, riêng 2.5 là C – Huy · khoảng 6 trang] Nguồn: \texttt{KE\_HOACH.md} mục 1.3, 2.1–2.5.
+Không chép nguyên vì kế hoạch viết trước khi có mã: mã thật dùng \texttt{uint64\_t} (8 bộ đếm một dòng đệm 64 byte);
+mảng cục bộ $T\cdot B\cdot 8$ byte (T = 16, B = 1.048.576 là 128 MiB, lớn hơn L3 24 MiB);
+có thêm khoảng trống 256 byte giữa hai mảng cục bộ; V5 tự chọn phương án không cài đặt.}
+
+\section{Phân hoạch (Partitioning)}\label{muc:phanhoach}
+\ghichu{Chia theo dữ liệu vào: mỗi phần tử một tác vụ. Nêu cách chia theo bin và lý do loại:
+mỗi luồng phải đọc cả N phần tử. Nhắc Hình~\ref{hinh:chiakhoi} trước khi nó xuất hiện.}
+
+\hinh{hinh_2_1.png}{Chia mảng dữ liệu vào thành T khối liên tục, mỗi khối giao cho một luồng}{hinh:chiakhoi}
+
+
+\section{Truyền thông (Communication)}\label{muc:truyenthong}
+\ghichu{Ba loại: đọc, cập nhật, gộp. Cập nhật là điểm nghẽn. Mức tranh chấp phụ thuộc B,
+phân phối và \emph{thứ tự} dữ liệu.}
+
+\begin{table}[htbp]
+  \caption{Các loại truyền thông trong bài toán histogram}\label{bang:truyenthong}
+  \chotrong{Bảng 2.1 — điền nội dung}
+\end{table}
+
+
+\section{Gộp tác vụ (Agglomeration)}\label{muc:goptacvu}
+\ghichu{N tác vụ thành T khối liên tục; mỗi khối một mảng cục bộ.
+Gộp tuần tự (V3a) và gộp song song theo bin (V3b).}
+
+\hinh{hinh_2_2.png}{Ba pha của V3b: khởi tạo mảng cục bộ, đếm, gộp song song theo bin}{hinh:bapha}
+
+
+\section{Ánh xạ (Mapping)}\label{muc:anhxa}
+\ghichu{Mỗi khối một luồng, \texttt{schedule(static)}, \texttt{OMP\_PLACES=cores},
+\texttt{OMP\_PROC\_BIND=close}. Hạn chế: trong WSL không ghim chắc chắn được vào lõi thật.}
+
+
+\input{chuong/c2_5_pcam_tich_vo_huong}
+
+
+\section{Mô hình chi phí}\label{muc:chiphi}
+\ghichu{$T_\text{atomic}$, $T_\text{local}$, $T_\text{merge}$ (công thức 2.1–2.3,
+dùng môi trường \texttt{equation} để tự đánh số). Đưa ra dự đoán để Chương~\ref{chuong:ketqua} đối chiếu.}
+

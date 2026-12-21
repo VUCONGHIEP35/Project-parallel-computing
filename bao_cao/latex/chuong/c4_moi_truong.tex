@@ -1,0 +1,49 @@
+% =====================================================================
+%  CHƯƠNG 4. MÔI TRƯỜNG VÀ PHƯƠNG PHÁP ĐO — Người viết: A – Hiếu · khoảng 3 trang
+% =====================================================================
+\chapter{MÔI TRƯỜNG VÀ PHƯƠNG PHÁP ĐO}\label{chuong:moitruong}
+
+\ghichu{[A – Hiếu · khoảng 3 trang] Nguồn: \texttt{docs/machine.md}, các file \texttt{results/raw/*.env.json}.}
+
+\section{Phần cứng và phần mềm}\label{muc:phancung}
+\ghichu{Core Ultra 7 155H: 6 P-core, 8 E-core, 2 LP E-core, 22 luồng. WSL2, GCC 13.3, cờ biên dịch.}
+
+\begin{table}[htbp]
+  \caption{Cấu hình máy đo}\label{bang:mayDo}
+  \chotrong{Bảng 4.1 — điền nội dung}
+\end{table}
+
+
+\section{Dữ liệu thử nghiệm}\label{muc:dulieu}
+\ghichu{6 phân phối, hạt giống cố định, ảnh PGM.}
+
+\begin{table}[htbp]
+  \caption{Các phân phối dữ liệu thử nghiệm}\label{bang:phanphoi}
+  \chotrong{Bảng 4.2 — điền nội dung}
+\end{table}
+
+
+\section{Quy trình đo}\label{muc:quytrinh}
+\ghichu{1 lần khởi động bỏ đi, 7 lần đo, trung vị và khoảng tứ phân vị.
+Tách \texttt{t\_io}, \texttt{t\_conv}, \texttt{t\_init}, \texttt{t\_compute}, \texttt{t\_merge}. Cắm sạc, Best performance.}
+
+
+\section{Các thí nghiệm}\label{muc:thinghiem}
+\ghichu{E1–E7: mục tiêu, cố định, thay đổi.}
+
+\begin{table}[htbp]
+  \caption{Các thí nghiệm E1–E7}\label{bang:thinghiem}
+  \chotrong{Bảng 4.3 — điền nội dung}
+\end{table}
+
+
+\section{Công thức đánh giá}\label{muc:congthuc}
+\ghichu{$S = T(\text{V0})/T(\text{phương án})$, $E = S/T$, thông lượng GB/s
+(công thức 4.1–4.3, dùng môi trường \texttt{equation}).}
+
+
+\section{Hạn chế của phép đo}\label{muc:hanchedo}
+\ghichu{CPU lai; WSL báo 11 lõi thay vì 16 nên phải đặt $P = 16$; không ghim được vào P-core.
+Ghi rõ lô nào đo ngày nào, commit nào: E1 và E6 đo 01/12 ở commit \texttt{4bbe8f4};
+E2–E5 và E7 đo 03/12 ở commit \texttt{8f1c736}, sau khi thêm khoảng trống 256 byte cho V3.}
+
