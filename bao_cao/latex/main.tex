@@ -1,0 +1,57 @@
+% =====================================================================
+%  BÁO CÁO MÔN TÍNH TOÁN SONG SONG — NHÓM 7
+%  File biên dịch chung. Mỗi người chỉ sửa file chương của mình;
+%  bố cục theo KE_HOACH_BAO_CAO.md mục 4–5 và file Word chung.
+%
+%  Biên dịch:  make          (hoặc: latexmk -xelatex main.tex)
+%  Overleaf:   Menu → Compiler → XeLaTeX
+% =====================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+\input{dinh_dang}
+\input{thong_tin}
+
+% Hiện ghi chú hướng dẫn (chữ xám nghiêng)? Đổi thành \hienghichufalse trước khi nộp.
+\hienghichutrue
+
+% Khi đang viết, muốn biên dịch nhanh thì tạm thêm % trước các dòng \input
+% của chương khác (nhớ bỏ % trước khi đẩy lên).
+
+\begin{document}
+
+% ---------------- Bìa: không đánh số ----------------
+\input{phan_dau/trang_bia}
+
+% ---------------- Phần mở đầu: i, ii, iii ----------------
+\pagenumbering{roman}
+\input{phan_dau/tom_tat}
+\tableofcontents
+\listoffigures
+\listoftables
+\input{phan_dau/ky_hieu}
+
+% ---------------- Nội dung chính: 1, 2, 3 ----------------
+\clearpage
+\pagenumbering{arabic}
+\input{chuong/c1_gioi_thieu}     % A – Hiếu
+\input{chuong/c2_pcam}           % B – Hiệp (2.5: C – Huy)
+\input{chuong/c3_cai_dat}        % B – Hiệp
+\input{chuong/c4_moi_truong}     % A – Hiếu
+\input{chuong/c5_ket_qua}        % Cả nhóm, mỗi mục một file trong chuong/c5/
+\input{chuong/c6_tich_vo_huong}  % C – Huy
+\input{chuong/c7_ket_luan}       % C – Huy
+
+% ---------------- Phần cuối ----------------
+\clearpage
+\phantomsection\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\nocite{*}   % in mọi mục trong .bib; XÓA dòng này khi bài đã có \cite
+\bibliographystyle{IEEEtran}
+\bibliography{phan_cuoi/tai_lieu_tham_khao}
+
+\chuongkhongso{PHỤ LỤC}
+\ghichu{Mỗi nội dung một phụ lục, đánh thứ tự A, B, C. Phụ lục không dày hơn phần chính.}
+\input{phan_cuoi/phu_luc_a}        % B – Hiệp
+\input{phan_cuoi/phu_luc_b}        % A – Hiếu
+\input{phan_cuoi/phu_luc_c}        % C – Huy
+
+\end{document}

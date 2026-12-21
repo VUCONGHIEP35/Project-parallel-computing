@@ -1,0 +1,9 @@
+% Mục 5.2 Ảnh hưởng của số bin (E2) — Người viết: B – Hiệp · 2 trang
+\section{Ảnh hưởng của số bin}\label{muc:sobin}
+\ghichu{[B – Hiệp · E2 · 2 trang] N = $10^8$: V4 nhanh 8,4 lần ở B = 256, còn 3,2 lần ở B = 65.536 và 1,0 lần
+ở B = 1.048.576. Ở mức cuối atomic lại thắng (128~ms, so với V0 224~ms, V3b 227~ms) vì 128 MiB mảng cục bộ
+không vừa cache. Điểm giao nằm giữa 65.536 và 1.048.576, không có số đo ở giữa.
+Với N = $10^7$ ở B này, V0 nhanh nhất (20,7~ms; atomic 24,5; V3b 32,1).}
+
+\hinh{hinh_5_3_report.png}{Thời gian chạy theo số bin, N = $10^8$, 16 luồng, dữ liệu đều (hai trục logarit)}{hinh:sobin}
+
