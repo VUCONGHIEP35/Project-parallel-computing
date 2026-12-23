@@ -3,27 +3,96 @@
 % =====================================================================
 \chapter{GIỚI THIỆU BÀI TOÁN}\label{chuong:gioithieu}
 
-\ghichu{[A – Hiếu · khoảng 3 trang]}
-
 \section{Bài toán histogram}\label{muc:histogram}
-\ghichu{Mở đầu bằng ví dụ nhỏ: 8 số, 4 bin, đếm tay ra kết quả. Sau đó mới đến công thức
-$\mathrm{bin}(x) = \min(\lfloor x\cdot B\rfloor, B-1)$ và ảnh xám 256 mức.}
 
+Histogram của một tập dữ liệu cho biết có bao nhiêu phần tử rơi vào từng khoảng giá trị. Miền giá trị được chia thành $B$ khoảng rộng bằng nhau, mỗi khoảng gọi là một bin. Bảng~\ref{bang:vidubin} là một ví dụ nhỏ với 8 số trong $[0, 1)$ và $B = 4$, mỗi bin rộng 0,25.
 
-\section{Vì sao khó song song hóa}
-\ghichu{Đọc thì độc lập, nhưng ghi dồn vào ít ô nhớ và địa chỉ ghi phụ thuộc dữ liệu.
-Ví dụ hai luồng cùng tăng một ô và mất một lần đếm (sơ đồ dùng chung với slide 2).}
+\begin{table}[htbp]
+  \centering
+  \caption{Ví dụ xác định bin của 8 giá trị với $B = 4$}\label{bang:vidubin}
+  \begin{tabular}{lcccccccc}
+    \toprule
+    $x$ & 0,12 & 0,45 & 0,30 & 0,91 & 0,05 & 0,67 & 0,28 & 0,74 \\
+    \midrule
+    $\mathrm{bin}(x)$ & 0 & 1 & 1 & 3 & 0 & 2 & 1 & 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
+Đếm theo từng bin, ta được $\mathrm{hist} = [2, 3, 2, 1]$. Tổng các ô là 8, đúng bằng số phần tử.
 
-\section{Bài chung: tích vô hướng}
-\ghichu{Công thức, ví dụ 3 phần tử. So với histogram: cũng là gộp, nhưng chỉ có một ô kết quả.}
+Trong trường hợp tổng quát, đầu vào là mảng $x[0..N-1]$ với $x[i] \in [0, 1)$ và số bin $B$. Bin của một giá trị $x$ là
+\begin{equation}
+  \mathrm{bin}(x) = \min\left(\lfloor x \cdot B \rfloor,\; B - 1\right),\label{ct:bin}
+\end{equation}
+và đầu ra là mảng đếm
+\begin{equation}
+  \mathrm{hist}[b] = \left|\{\, i : \mathrm{bin}(x[i]) = b \,\}\right|, \qquad b = 0, 1, \dots, B - 1.\label{ct:hist}
+\end{equation}
+Phép lấy $\min$ trong~\eqref{ct:bin} đưa giá trị biên $x = 1$ về bin cuối cùng. Tổng các $\mathrm{hist}[b]$ luôn bằng $N$.
 
+Với ảnh xám 8 bit, mỗi điểm ảnh $p$ là một số nguyên từ 0 đến 255. Để dùng chung mã với dữ liệu số thực, nhóm đổi $x = p/256$. Chia cho 256 thay vì 255 có hai lợi ích: giá trị lớn nhất $255/256$ vẫn nhỏ hơn 1, và kiểu \texttt{float} biểu diễn chính xác mọi giá trị $p/256$. Khi đó $\mathrm{bin}(p) = \lfloor p \cdot B / 256 \rfloor$. Với $B = 256$, mỗi mức xám ứng với đúng một bin.
 
-\section{Mục tiêu và phạm vi}
-\ghichu{OpenMP trên một máy, B từ 16 đến 1.048.576, N đến $10^8$, 6 phân phối.
-Câu hỏi: khi nào dùng phương án nào.}
+Histogram là bước nền của nhiều thuật toán. Xử lý ảnh dùng nó để cân bằng độ sáng và chọn ngưỡng tách vật thể khỏi nền. Phân tích dữ liệu dùng nó để ước lượng phân phối. Bước đếm tần suất trong sắp xếp đếm và sắp xếp theo cơ số cũng là một phép tính histogram. Khi dữ liệu lớn, chẳng hạn ảnh $16384 \times 16384$ có khoảng $2{,}7 \cdot 10^8$ điểm, chương trình tuần tự chỉ dùng được một trong nhiều lõi của máy.
 
+\section{Vì sao khó song song hóa}\label{muc:khokhan}
+
+Phần đọc dữ liệu dễ chia: bin của $x[i]$ chỉ phụ thuộc vào chính $x[i]$, nên có thể cắt mảng thành nhiều khối và giao mỗi khối cho một luồng. Phần ghi kết quả thì khó, vì hai lý do. Thứ nhất, mọi luồng cùng ghi vào một mảng đếm chỉ có $B$ ô, trong khi $N$ thường lớn hơn $B$ rất nhiều. Thứ hai, ô cần ghi phụ thuộc vào giá trị dữ liệu, nên không thể chia trước các ô cho từng luồng.
+
+Lệnh \texttt{hist[b]++} thực ra gồm ba thao tác: đọc giá trị cũ, cộng 1, ghi lại. Nếu hai luồng cùng tăng một ô và các thao tác xen kẽ nhau như Bảng~\ref{bang:matdem}, một lần đếm sẽ bị mất.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hai luồng cùng tăng ô \texttt{hist[1]} và làm mất một lần đếm}\label{bang:matdem}
+  \begin{tabular}{C{1.2cm}L{3.4cm}L{3.4cm}L{4.4cm}}
+    \toprule
+    \textbf{Bước} & \textbf{Luồng 0} & \textbf{Luồng 1} & \textbf{\texttt{hist[1]} trong bộ nhớ} \\
+    \midrule
+    1 & đọc 3 & & 3 \\
+    2 & & đọc 3 & 3 \\
+    3 & tính $3 + 1 = 4$ & tính $3 + 1 = 4$ & 3 \\
+    4 & ghi 4 & & 4 \\
+    5 & & ghi 4 & 4 (đúng ra phải là 5) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Lỗi này gọi là tranh đua dữ liệu (\emph{race condition}). Kết quả có thể sai khác nhau ở mỗi lần chạy, nên khó phát hiện nếu không đối chiếu với bản tuần tự. Có hai hướng xử lý: đồng bộ từng lần ghi bằng \texttt{atomic} hoặc \texttt{critical}, hoặc cho mỗi luồng một mảng đếm riêng rồi gộp lại ở cuối. Hướng nào nhanh hơn tùy vào ba yếu tố:
+
+\begin{itemize}
+  \item \textbf{Số bin.} $B$ nhỏ thì các luồng dễ ghi trùng ô. $B$ lớn thì ít trùng hơn, nhưng các mảng cục bộ chiếm $T \cdot B$ ô nhớ và gộp lâu hơn.
+  \item \textbf{Dữ liệu.} Dữ liệu lệch dồn nhiều phần tử vào ít bin, làm tăng tranh chấp ở các bin đó. Thứ tự các phần tử cũng có ảnh hưởng (mục~\ref{muc:phanphoi}).
+  \item \textbf{Bộ nhớ đệm.} Các lõi trao đổi dữ liệu theo dòng đệm 64 byte, chứa 8 bộ đếm 8 byte. Một lõi phải giữ riêng dòng đệm thì mới ghi được vào đó. Vì vậy, hai luồng ghi hai ô khác nhau trên cùng một dòng đệm vẫn phải chờ nhau. Hiện tượng này gọi là chia sẻ giả: kết quả vẫn đúng nhưng chương trình chậm đi.
+\end{itemize}
+
+\section{Bài chung: tích vô hướng}\label{muc:baichung}
+
+Bài chung của lớp là tính tích vô hướng của hai vector $a$ và $b$ có cùng độ dài $N$:
+\begin{equation}
+  s = \sum_{i=0}^{N-1} a[i] \cdot b[i].\label{ct:dot}
+\end{equation}
+Ví dụ, với $a = (1, 2, 3)$ và $b = (4, 5, 6)$ thì $s = 1 \cdot 4 + 2 \cdot 5 + 3 \cdot 6 = 32$.
+
+Giống histogram, đây là một phép gộp: mỗi luồng tính tổng riêng trên phần dữ liệu của mình, rồi các tổng riêng được cộng lại. Khác histogram, kết quả chỉ có một ô và vị trí ghi không phụ thuộc dữ liệu. Tích vô hướng vì thế là một đối chứng tốt: cùng cách làm “tính riêng rồi gộp”, nhưng tranh chấp không thay đổi theo dữ liệu. Bài này có thêm vấn đề sai số làm tròn, vì chia việc cho nhiều luồng làm thay đổi thứ tự cộng các số thực (mục~\ref{muc:saiso}).
+
+\section{Mục tiêu và phạm vi}\label{muc:muctieu}
+
+Câu hỏi chính của đề tài là: với $N$, $B$, $T$ và loại dữ liệu cho trước, nên dùng phương án nào? Để trả lời, nhóm đặt ba mục tiêu:
+
+\begin{itemize}
+  \item Cài đặt bảy phương án V0, V1, V2, V3a, V3b, V4 và V5 với cùng một giao diện hàm, và kiểm tra từng bin của mỗi phương án khớp với bản tuần tự V0.
+  \item Thực hiện tám thí nghiệm E1–E8 (mục~\ref{muc:thinghiem}) về số luồng, số bin, phân phối dữ liệu, thời gian từng pha, ứng dụng trên ảnh, tích vô hướng, khoảng đệm giữa các mảng cục bộ và phương án chia khối cho số bin rất lớn.
+  \item Từ số đo, đề xuất cách chọn phương án cho từng trường hợp (mục~\ref{muc:tonghop}).
+\end{itemize}
+
+Phạm vi của đề tài:
+
+\begin{itemize}
+  \item Ngôn ngữ C11 và OpenMP trên một máy nhiều lõi dùng chung bộ nhớ. Không xét GPU, MPI hay hệ nhiều máy.
+  \item Với histogram, $N$ từ $10^6$ đến $10^8$ (riêng ảnh lớn nhất có $2{,}7 \cdot 10^8$ điểm), $B$ từ 16 đến 1.048.576 (riêng E7 thêm $B = 1$ và $B = 4$, E8 thêm $B = 4.194.304$), $T$ từ 1 đến 22.
+  \item Sáu loại dữ liệu: đều, chuẩn, Zipf với $s = 1{,}1$ và $s = 1{,}5$, một bin, đã sắp xếp. Ngoài ra có ảnh xám tổng hợp ở ba kích thước.
+\end{itemize}
 
 \section{Bố cục báo cáo}
-\ghichu{Một đoạn ngắn.}
 
+Chương~\ref{chuong:pcam} thiết kế các phương án theo phương pháp PCAM. Chương~\ref{chuong:caidat} trình bày cài đặt và kiểm thử. Chương~\ref{chuong:moitruong} mô tả máy đo, dữ liệu và cách đo. Chương~\ref{chuong:ketqua} trình bày kết quả của các thí nghiệm histogram và khuyến nghị chọn phương án. Chương~\ref{chuong:tichvohuong} dành cho bài chung tích vô hướng. Chương~\ref{chuong:ketluan} tổng kết, nêu hạn chế và hướng phát triển.

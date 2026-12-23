@@ -1,0 +1,38 @@
+% =====================================================================
+%  Mục 3.6 Chia khối hai lượt: V5 (được \input từ c3_cai_dat.tex)
+%  Nguồn: src/hist/hist_partition.c (Hiệp viết mã)
+% =====================================================================
+\section{Chia khối hai lượt: V5}\label{muc:v5}
+
+Khi $B$ rất lớn, mảng cục bộ không còn nằm gọn trong bộ nhớ đệm. Với $B = 1.048.576$ và 16 luồng, V3b cần 128 MiB, trong khi L3 chỉ có 24 MiB. V5 (chia khối hai lượt, hàm \texttt{hist\_partition}) xử lý trường hợp này bằng cách gom các phần tử có bin gần nhau lại trước, rồi mới đếm.
+
+$B$ bin được chia thành $K$ khối liên tiếp, mỗi khối $2^s$ bin. Nhóm dùng $s = 14$, nên phần mảng đếm của một khối dài 128 KiB, vừa trong L2. V5 chạy qua bốn bước:
+
+\begin{enumerate}
+  \item \textbf{Đếm khối.} Mỗi luồng đếm xem phần dữ liệu của mình có bao nhiêu phần tử rơi vào từng khối.
+  \item \textbf{Tính vị trí.} Một luồng cộng dồn các số đếm này để biết mỗi luồng phải ghi phần tử của từng khối vào đâu trong một mảng tạm.
+  \item \textbf{Phân tán.} Mỗi luồng ghi chỉ số bin của từng phần tử vào đúng đoạn đã tính. Các đoạn không chồng nhau nên không cần đồng bộ.
+  \item \textbf{Đếm bin.} Mỗi khối được giao trọn cho một luồng, luồng đó đếm thẳng vào mảng kết quả. Hai luồng không bao giờ ghi cùng một bin, nên không cần mảng cục bộ và không có pha gộp.
+\end{enumerate}
+
+Mã~\ref{ma:v5} là phần chính của bước 3 và bước 4. Trong đó, \texttt{c[k]} là vị trí ghi tiếp theo của luồng trong khối $k$, còn \texttt{start[k]} là đầu đoạn của khối $k$ trong mảng tạm.
+
+\begin{lstlisting}[caption={Bước phân tán và bước đếm bin của V5 (rút gọn)}, label={ma:v5}]
+#pragma omp for schedule(static)
+for (size_t i = 0; i < n; i++) {
+    uint32_t b = bin_of(x[i], bins);
+    tmp[c[b >> s]++] = b;
+}
+#pragma omp for schedule(dynamic, 1)
+for (int k = 0; k < K; k++) {
+    size_t lo = (size_t)k << s;
+    uint64_t *h = out + lo;
+    /* xoa h[0 .. so bin cua khoi - 1] */
+    for (size_t j = start[k]; j < start[k + 1]; j++)
+        h[tmp[j] - lo]++;
+}
+\end{lstlisting}
+
+Đổi lại, V5 phải đọc dữ liệu hai lần và cần thêm mảng tạm $4N$ byte, tức 400 MB khi $N = 10^8$. V5 còn có một điểm yếu: bước 4 chia việc theo khối, nên nếu dữ liệu dồn vào một khối thì một luồng phải làm gần hết bước này.
+
+Khi $B \leq 65.536$, chi phí thêm không đáng bỏ ra, nên hàm gọi thẳng V3b. Ngưỡng này và giá trị $s = 14$ được chọn từ số đo thử trên máy của Hiệp, không phải máy đo chính. Mục~\ref{muc:chiakhoi} kiểm tra lại cả hai. V5 được đối chiếu với V0 bằng cùng bộ kiểm thử với các phương án khác. Bộ kiểm thử còn chạy thêm một lần với khối rất nhỏ ($s = 6$), để các ca có $B$ nhỏ cũng đi qua đường chia khối.

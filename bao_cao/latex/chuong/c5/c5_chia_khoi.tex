@@ -1,0 +1,52 @@
+% Mục Số bin rất lớn: V5 chia khối (E8, E8K)
+% Số liệu: results/raw/E8_20261206-172738.csv, results/raw/E8K_s*_20261206-173332.csv, trung vị 7 lần đo
+\section{Số bin rất lớn: V5}\label{muc:chiakhoi}
+
+\textbf{Câu hỏi.} Khi $B$ lớn đến mức mảng cục bộ không vừa bộ nhớ đệm, V5 (chia khối hai lượt, mục~\ref{muc:v5}) có nhanh hơn các phương án khác không, và với dữ liệu nào?
+
+\textbf{Cách đo.} Thí nghiệm E8 dùng 16 luồng, $N = 10^7$ và $10^8$, năm giá trị $B$ từ 65.536 đến 4.194.304 và bốn phân phối: đều, Zipf 1,1, Zipf 1,5, một bin. V5 được so với V0, V1, V3b và V4. Thí nghiệm phụ E8K đổi kích thước khối $2^s$ với $s$ từ 11 đến 17, ở $N = 10^7$. Bảng~\ref{bang:v5deu} và Bảng~\ref{bang:v5lech} ghi kết quả với $N = 10^8$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thời gian (ms) theo số bin, E8, dữ liệu đều, N = $10^8$, 16 luồng (V0: 1 luồng). In đậm: nhỏ nhất trong hàng và các giá trị tương đương (chênh dưới 20\%)}\label{bang:v5deu}
+  \begin{tabular}{L{2.4cm}R{1.8cm}R{1.8cm}R{1.8cm}R{1.8cm}R{1.8cm}}
+    \toprule
+    \textbf{B} & \textbf{V0} & \textbf{V1} & \textbf{V3b} & \textbf{V4} & \textbf{V5} \\
+    \midrule
+    65.536    & 118,3 & 138,0 & \textbf{31,6} & \textbf{27,2} & \textbf{28,9} \\
+    131.072   & 124,0 & 148,9 & \textbf{38,9} & \textbf{39,9} & 116,1 \\
+    262.144   & 140,5 & 142,5 & \textbf{58,1} & \textbf{54,8} & 153,8 \\
+    1.048.576 & 241,2 & 139,8 & 221,2 & 234,6 & \textbf{101,4} \\
+    4.194.304 & 798,2 & 213,9 & 322,4 & 335,3 & \textbf{112,0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thời gian (ms) của V0, V3b và V5 theo phân phối, E8, N = $10^8$, 16 luồng (V0: 1 luồng)}\label{bang:v5lech}
+  \begin{tabular}{L{2.2cm}R{1.5cm}R{1.5cm}R{1.5cm}R{1.5cm}R{1.5cm}R{1.5cm}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{B = 1.048.576}} & \multicolumn{3}{c}{\textbf{B = 4.194.304}} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    \textbf{Phân phối} & \textbf{V0} & \textbf{V3b} & \textbf{V5} & \textbf{V0} & \textbf{V3b} & \textbf{V5} \\
+    \midrule
+    Đều      & 241,2 & 221,2 & 101,4 & 798,2 & 322,4 & 112,0 \\
+    Zipf 1,1 & 295,2 & 121,6 & 133,7 & 636,7 & 181,0 & 127,1 \\
+    Zipf 1,5 & 237,6 & 63,2  & 197,5 & 303,5 & 100,7 & 136,6 \\
+    Một bin  & 123,7 & 34,0  & 278,7 & 139,9 & 68,3  & 275,3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Với dữ liệu đều và B từ 1.048.576, V5 nhanh nhất.} Ở $B = 1.048.576$, V5 mất 101~ms, nhanh hơn V0 2,4 lần và nhanh hơn V1, phương án tốt nhất trong nhóm V0–V4, 1,4 lần. Ở $B = 4.194.304$, hai tỉ số này là 7,1 và 1,9. Với $N = 10^7$ và $B = 1.048.576$, V5 mất 8,4~ms so với 21,0~ms của V1. Kết quả khớp với mục đích thiết kế: trong bước đếm bin, mỗi luồng chỉ ghi vào một vùng 128 KiB, còn 16 mảng cục bộ của V3b chiếm từ 128 đến 512 MiB.
+
+\textbf{Ở B = 131.072 và 262.144, V5 kém xa V3b.} V5 mất 116 và 154~ms, trong khi V3b chỉ mất 39 và 58~ms. Một nguyên nhân có thể là số khối quá ít: với $s = 14$, $B = 131.072$ chỉ có 8 khối nên bước đếm bin dùng được nhiều nhất 8 luồng, còn $B = 262.144$ có đúng 16 khối nên không còn khối dư để chia lại cho luồng chạy nhanh. E8K phù hợp với cách giải thích này: ở $N = 10^7$, $B = 262.144$, dữ liệu đều, giảm $s$ từ 14 xuống 12 đưa thời gian từ 13,6 xuống 8,1~ms. Tuy vậy, mức đó mới chỉ tương đương V3b (8,4~ms). Trên máy đo này, ngưỡng chuyển sang V3b nên nâng từ 65.536 lên ít nhất 262.144.
+
+\textbf{Dữ liệu càng lệch, V5 càng mất lợi thế.} Ở $B = 1.048.576$, V5 tương đương V3b với Zipf 1,1 nhưng chậm hơn 3,1 lần với Zipf 1,5. Khi mọi phần tử vào một bin, V5 mất 279~ms, chậm hơn cả V0 2,3 lần. Lúc đó toàn bộ dữ liệu nằm trong một khối và một luồng phải làm gần như cả bước đếm bin. Ngược lại, V3b chạy nhanh hơn khi dữ liệu lệch, vì phần lớn lần ghi rơi vào ít bin và các bin này nằm sẵn trong bộ nhớ đệm.
+
+\textbf{Kích thước khối ít quan trọng khi B đủ lớn.} Với dữ liệu đều và $B = 1.048.576$, các giá trị $s$ từ 11 đến 14 cho thời gian từ 8,4 đến 9,7~ms, tức tương đương nhau; $s = 16$ tăng lên 15,1~ms. Giá trị $s = 14$ đang dùng vì thế chấp nhận được ở mức $B$ này.
+
+\textbf{Độ tin cậy.} Ở $B = 65.536$, V5 gọi thẳng V3b nên hai phương án chạy cùng một mã. Dù vậy, số đo của chúng vẫn lệch nhau tới 30\% ở vài cấu hình. Vì thế, chênh lệch nhỏ trong mục này không đủ để xếp hạng. E8 cũng không có số đo giữa 262.144 và 1.048.576, nên chưa xác định được chính xác điểm V5 bắt đầu thắng.
+
+\textbf{Kết luận.} V5 đáng dùng khi $B$ từ khoảng một triệu trở lên và dữ liệu trải đều. Khi $B$ nhỏ hơn, hoặc khi dữ liệu lệch mạnh hay chưa biết trước, V3b an toàn hơn.
