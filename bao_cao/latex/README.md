@@ -25,6 +25,7 @@ Nếu máy không có Times New Roman (Linux, Overleaf), khung tự dùng TeX Gy
 | `chuong/c2_pcam.tex` | Ch. 2 PCAM (trừ 2.5) | B |
 | `chuong/c2_5_pcam_tich_vo_huong.tex` | 2.5 PCAM cho tích vô hướng | C |
 | `chuong/c3_cai_dat.tex` | Ch. 3 Cài đặt | B |
+| `chuong/c3_v5_chia_khoi.tex` | 3.6 Chia khối hai lượt: V5 | A |
 | `chuong/c4_moi_truong.tex` | Ch. 4 Môi trường và phương pháp đo | A |
 | `chuong/c5/c5_1_tang_toc.tex` | 5.1 Tăng tốc theo số luồng | C |
 | `chuong/c5/c5_2_so_bin.tex` | 5.2 Ảnh hưởng của số bin | B |
@@ -32,7 +33,8 @@ Nếu máy không có Times New Roman (Linux, Overleaf), khung tự dùng TeX Gy
 | `chuong/c5/c5_4_tung_pha.tex` | 5.4 Thời gian theo từng pha | B |
 | `chuong/c5/c5_5_anh.tex` | 5.5 Ứng dụng: histogram ảnh | A |
 | `chuong/c5/c5_6_khoang_dem.tex` | 5.6 Tác dụng của khoảng đệm | B |
-| `chuong/c5/c5_7_tong_hop.tex` | 5.7 Tổng hợp và khuyến nghị | C |
+| `chuong/c5/c5_chia_khoi.tex` | 5.7 Số bin rất lớn: V5 (E8) | A |
+| `chuong/c5/c5_7_tong_hop.tex` | 5.8 Tổng hợp và khuyến nghị | C |
 | `chuong/c6_tich_vo_huong.tex` | Ch. 6 Tích vô hướng | C |
 | `chuong/c7_ket_luan.tex` | Ch. 7 Kết luận | C |
 | `phan_cuoi/tai_lieu_tham_khao.bib` | Tài liệu tham khảo | Cả nhóm thêm, C gom |
