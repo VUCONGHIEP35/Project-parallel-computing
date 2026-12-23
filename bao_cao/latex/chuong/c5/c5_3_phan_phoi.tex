@@ -1,8 +1,42 @@
 % Mục 5.3 Tranh chấp theo phân phối (E3) — Người viết: A – Hiếu · 2 trang
+% Số liệu: results/raw/E3_20261203-192900.csv, trung vị 7 lần đo
 \section{Tranh chấp theo phân phối}\label{muc:phanphoi}
-\ghichu{[A – Hiếu · E3 · 2 trang] B = 256: atomic từ 655~ms (đều) lên 2.127~ms (một bin).
-Dữ liệu đã sắp xếp chỉ 68~ms, nhanh hơn cả V0 (117~ms), vì mỗi luồng ghi một vùng bin khác nhau.
-V3b và V4 không quá 42~ms ở mọi phân phối.}
 
-\hinh{hinh_5_4_report.png}{Thời gian của V0, V1, V3b và V4 theo 6 phân phối, B = 16, 256 và 65.536, N = $10^8$, 16 luồng}{hinh:phanphoi}
+\textbf{Câu hỏi.} Phân phối và thứ tự của dữ liệu ảnh hưởng thế nào đến từng phương án?
 
+\textbf{Cách đo.} Nhóm cố định $N = 10^8$, $T = 16$, đổi 6 phân phối (Bảng~\ref{bang:phanphoi}) và $B$ = 16, 256, 65.536. Bốn phương án được đo là V0 (tuần tự), V1 (\texttt{atomic}), V3b (mảng cục bộ, gộp song song) và V4 (\texttt{reduction}). Hình~\ref{hinh:phanphoi} cho thấy toàn bộ kết quả, Bảng~\ref{bang:atomicphanphoi} ghi riêng số đo của V1.
+
+\hinh{hinh_5_4_report.png}{Thời gian của V0, V1, V3b và V4 theo 6 phân phối, B = 16, 256 và 65.536, N = $10^8$, 16 luồng (V0: 1 luồng). Trục hoành logarit; điểm là trung vị 7 lần đo, thanh là khoảng tứ phân vị}{hinh:phanphoi}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thời gian của V1 (ms) và tỉ số so với V0 (trong ngoặc), E3, N = $10^8$, 16 luồng}\label{bang:atomicphanphoi}
+  \begin{tabular}{L{2.6cm}R{3.3cm}R{3.3cm}R{3.3cm}}
+    \toprule
+    \textbf{Phân phối} & \textbf{B = 16} & \textbf{B = 256} & \textbf{B = 65.536} \\
+    \midrule
+    Đều        & 1.993 (18,5) & 655 (5,3)    & 152 (1,3) \\
+    Chuẩn      & 2.523 (22,6) & 1.341 (10,8) & 157 (1,3) \\
+    Zipf 1,1   & 2.184 (16,7) & 910 (7,1)    & 621 (3,3) \\
+    Zipf 1,5   & 1.863 (13,7) & 1.709 (10,9) & 1.382 (8,9) \\
+    Một bin    & 2.334 (17,5) & 2.127 (17,9) & 2.240 (16,3) \\
+    Đã sắp xếp & 1.080 (8,6)  & 68 (0,6)     & 71 (0,5) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Dữ liệu càng dồn vào ít bin, V1 càng chậm.} Với $B = 256$, V1 mất 655~ms trên dữ liệu đều, 1.709~ms trên Zipf 1,5 và 2.127~ms khi mọi phần tử vào một bin, tức chậm hơn V0 khoảng 18 lần. Mỗi phép \texttt{atomic} buộc lõi phải giành quyền giữ riêng dòng đệm chứa ô đếm. Khi các luồng cùng cần một dòng đệm, chúng phải lần lượt chờ nhau. Với Zipf 1,5, riêng bin 0 đã nhận khoảng 38\% số phần tử nên trở thành điểm nóng.
+
+\textbf{Tăng số bin chỉ có ích khi dữ liệu trải đều.} Ở $B = 65.536$, V1 trên dữ liệu đều giảm còn 152~ms nhưng vẫn chậm hơn V0 1,3 lần. Các luồng lúc này hiếm khi ghi trùng ô, song bản thân phép \texttt{atomic} đã đắt hơn phép cộng thường. Với dữ liệu một bin, tăng $B$ không giúp gì: V1 vẫn mất 2.240~ms.
+
+\textbf{Khi B = 16, phân phối gần như không còn quan trọng.} Với năm loại dữ liệu chưa sắp xếp, V1 mất từ 1.863 đến 2.523~ms, chênh nhau 1,4 lần. Trong khi đó, dữ liệu một bin chậm hơn dữ liệu đều 3,2 lần ở $B = 256$ và 14,7 lần ở $B = 65.536$. Mảng đếm 16 ô chỉ dài 128 byte, nằm trên hai đến ba dòng đệm, nên các luồng tranh chấp mạnh dù dữ liệu phân bố thế nào.
+
+\textbf{Thứ tự dữ liệu quan trọng không kém phân phối.} Dữ liệu đã sắp xếp có đúng các giá trị của dữ liệu đều, chỉ khác thứ tự. Vậy mà ở $B = 256$, V1 chỉ mất 68~ms, nhanh hơn cả V0 (116~ms). Lý do là \texttt{schedule(static)} chia mảng thành 16 khối liên tục. Khi dữ liệu đã sắp xếp, mỗi khối chỉ chứa giá trị của khoảng 16 bin liền nhau, nên mỗi luồng ghi vào một vùng riêng và chỉ gặp luồng khác ở ranh giới hai vùng.
+
+Ở $B = 16$, lợi thế này mất phần lớn: V1 cần 1.080~ms dù mỗi luồng gần như có một bin riêng. Một dòng đệm chứa tới 8 bin, nên nhiều luồng vẫn ghi chung một dòng đệm. Đây là biểu hiện của chia sẻ giả.
+
+\textbf{V3b và V4 ổn định trên mọi loại dữ liệu.} Trong tất cả cấu hình đã đo, hai phương án này mất từ 14 đến 42~ms, nhanh hơn V0 từ 3,5 đến 9,4 lần. Mỗi luồng đếm vào mảng riêng nên pha đếm không có tranh chấp.
+
+Có một điểm nhóm chưa giải thích được: ở $B = 256$, V3b mất 29~ms trên dữ liệu đã sắp xếp nhưng chỉ 16~ms trên dữ liệu đều. Toàn bộ chênh lệch nằm ở pha đếm. V0 không chậm đi trên dữ liệu đã sắp xếp, nên khó quy nguyên nhân cho riêng việc tăng liên tiếp cùng một ô. Lô đo ngày 01/12 cũng cho thấy V3b chậm hơn trên dữ liệu này nhưng ít hơn (21 so với 17~ms), nên độ lớn của chênh lệch chưa chắc chắn.
+
+\textbf{Kết luận.} Tốc độ của V1 phụ thuộc mạnh vào phân phối và thứ tự dữ liệu, từ nhanh hơn V0 gần 2 lần đến chậm hơn khoảng 23 lần. Khi không biết trước dữ liệu, V3b và V4 là lựa chọn an toàn trong khoảng $B$ đã đo ở đây.
