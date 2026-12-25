@@ -1,14 +1,54 @@
 % Mục 5.6 Tác dụng của khoảng đệm (E7) — Người viết: B – Hiệp · 1,5 trang
 \section{Tác dụng của khoảng đệm}\label{muc:khoangdem}
-\ghichu{[B – Hiệp · E7 · 1,5 trang] (1) Có đệm so với không đệm ở B = 1, 4, 16, 256.
-(2) Chỉ đệm 64 byte là chưa đủ: ở E2, B = 16, V3b chậm hơn V4 2,4 lần trước khi sửa, còn 1,15 lần sau khi thêm 256 byte.
-Kể đúng trình tự: phát hiện, thử, sửa, đo lại. Bảng 5.1: hai lô khác ngày nên chỉ so tỉ số trong cùng một lô.
-Số liệu chi tiết ở kế hoạch mục 5.}
+
+\textbf{Câu hỏi.} Khoảng đệm giữa các mảng cục bộ (mục~\ref{muc:chiasegia}) có thật sự cần không, và
+đệm đủ một dòng 64 byte đã đủ chưa?
+
+\textbf{Cách đo (thí nghiệm E7).} So V3b với bản đối chứng \texttt{hist\_local\_nopad}. Hai bản chỉ khác
+khoảng cách giữa các mảng: V3b đệm đủ 64 byte rồi chừa thêm 256 byte trống, bản đối chứng đặt các mảng
+sát nhau. $N = 10^8$, dữ liệu đều, $B$ = 1, 4, 16 và 256. Hình~\ref{hinh:khoangdem} là kết quả ở 16 luồng.
 
 \hinh{hinh_5_7_report.png}{Thời gian theo số bin B = 1, 4, 16, 256, khi có và không có khoảng đệm, 16 luồng}{hinh:khoangdem}
 
+\textbf{Không đệm thì chậm hơn từ 2,3 đến 3,5 lần khi $B$ nhỏ.} Thời gian không đệm và có đệm lần lượt
+là 61,1 và 22,2~ms ở $B = 1$, 72,8 và 20,8~ms ở $B = 4$, 47,4 và 20,4~ms ở $B = 16$. Ở $B = 256$, hai bản
+như nhau (21,4 và 22,0~ms), vì mỗi mảng dài 2 KiB và chỉ phần đầu, phần cuối nằm gần mảng của luồng khác.
+
+\textbf{Hai mức $B = 1$ và $B = 4$ là chia sẻ giả.} Với $B = 1$, tám mảng của tám luồng nằm chung một
+dòng đệm. Với $B = 4$ là hai mảng một dòng. Các luồng ghi những ô khác nhau nhưng vẫn giành nhau cùng một
+dòng đệm.
+
+\textbf{Mức $B = 16$ thì khác.} Mỗi mảng dài đúng 128 byte, tức hai dòng đệm trọn vẹn, và vùng nhớ bắt
+đầu ở địa chỉ chia hết cho 64. Không có hai luồng nào ghi chung dòng đệm, kể cả ở bản không đệm. Nếu chỉ
+chia sẻ giả gây chậm thì ở đây phải không có chênh lệch, vậy mà bản không đệm vẫn chậm hơn 2,3 lần. Như
+vậy đệm đủ 64 byte là chưa đủ.
+
+Nhóm phát hiện điều này từ E2. Ở lô đo ngày 01/12, V3 mới chỉ đệm đủ 64 byte. Với $B = 16$, V3b mất
+40,6~ms còn V4 chỉ mất 16,7~ms, dù hai phương án cùng ý tưởng và ở $B = 256$ gần như bằng nhau. Nhóm nghi
+các mảng cục bộ nằm quá gần nhau, thử chừa thêm 256 byte giữa hai mảng, thấy hiện tượng chậm biến mất,
+rồi đưa thay đổi này vào V3a và V3b và đo lại ngày 03/12. Bảng~\ref{bang:tiso} so sánh trước và sau khi sửa.
+
 \begin{table}[htbp]
+  \centering
   \caption{Tỉ số thời gian V3b / V4, E2, dữ liệu đều, N = $10^8$, 16 luồng}\label{bang:tiso}
-  \chotrong{Bảng 5.1 — điền nội dung}
+  \begin{tabular}{L{2cm}R{4.5cm}R{4.5cm}}
+    \toprule
+    \textbf{B} & \textbf{Trước khi sửa (01/12)} & \textbf{Sau khi sửa (03/12)} \\
+    \midrule
+    16  & 40,6 / 16,7 = 2,4 & 15,8 / 13,7 = 1,15 \\
+    256 & 17,2 / 15,1 = 1,1 & 15,7 / 14,4 = 1,1 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
+Hai lô đo khác ngày, nên nhóm chỉ so tỉ số V3b/V4 trong cùng một lô, không so trực tiếp 40,6~ms với
+15,8~ms. Ở $B = 16$, tỉ số giảm từ 2,4 xuống 1,15, tức là V3b trở lại tương đương V4. Ở $B = 256$, tỉ số
+không đổi, cho thấy thay đổi này không ảnh hưởng đến các mức $B$ lớn hơn.
+
+Điều nhóm đã đo được là: các mảng cục bộ nằm quá gần nhau thì chậm, và cách nhau thêm 256 byte thì hết.
+Nguyên nhân có thể do cơ chế nạp trước (prefetch) của phần cứng, khi một lõi nạp dòng đệm của mình thì
+kéo theo cả dòng bên cạnh đang được luồng khác ghi. Nhóm chưa đo trực tiếp cơ chế này nên chỉ nêu như
+một cách giải thích khả dĩ.
+
+\textbf{Kết luận.} Với $B$ nhỏ, khoảng đệm là bắt buộc, và đệm theo đúng một dòng 64 byte là chưa đủ
+trên máy này. Thêm 256 byte trống giữa hai mảng giải quyết được vấn đề, với chi phí bộ nhớ không đáng kể.
