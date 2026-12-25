@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 /* 6 phan phoi cua de bai. Ten trong CSV va dong lenh lay tu dist_name(). */
 typedef enum {
@@ -37,6 +38,11 @@ int dist_from_name(const char *name);
  * Chi ghi mang so thuc ds->x. Tra ve 0 neu thanh cong, -1 neu loi. */
 int dataset_save(const char *path, const dataset_t *ds, dist_t dist, uint64_t seed);
 int dataset_load(const char *path, dataset_t *ds);
+
+/* Mo file .bin, kiem tra header, ghi so phan tu vao *n. Vi tri doc o phan tu dau tien.
+ * Tra ve NULL neu loi. Dung khi doc tung khoi (hist_file.c). */
+#define DATASET_HEADER_SIZE 32
+FILE *dataset_open(const char *path, size_t *n);
 
 /* ---- Anh xam 8-bit (cai dat trong io_pgm.c va dataset.c) ---- */
 

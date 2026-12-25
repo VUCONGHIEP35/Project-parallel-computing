@@ -1,0 +1,84 @@
+% Mục Tệp lớn hơn bộ nhớ trống: V6 (E9, E9K)
+% Số liệu E9: results/raw/E9_20261225-115324.csv, cấu hình máy trong .env.json cùng tên, trung vị 7 lần đo
+% Số liệu E9K: results/raw/E9K_b*_20261225-210321.csv, cấu hình máy trong E9_20261225-210321.env.json
+\section{Tệp lớn hơn bộ nhớ trống: V6}\label{muc:filelon}
+
+\textbf{Câu hỏi.} Khi tệp dữ liệu lớn hơn bộ nhớ còn trống, V6 (đọc và đếm theo khối, mục~\ref{muc:v6}) có chạy được với ít bộ nhớ không, thêm luồng thì nhanh lên bao nhiêu, và nên chọn khối lớn cỡ nào?
+
+\textbf{Máy đo.} E9 cùng phần phụ E9K là thí nghiệm duy nhất không chạy trên máy đo chính. Nó chạy trên máy của B, trực tiếp trên Windows chứ không qua WSL2, theo cấu hình ở Bảng~\ref{bang:mayE9}. Vì khác cả CPU, RAM lẫn hệ điều hành, số liệu của mục này không được so với E1–E8.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cấu hình máy và điều kiện đo của E9}\label{bang:mayE9}
+  \begin{tabular}{L{3.9cm}L{10.1cm}}
+    \toprule
+    \textbf{Thành phần} & \textbf{Thông số} \\
+    \midrule
+    CPU & Intel Core i7-12700H: 6 P-core, 8 E-core, 20 luồng phần cứng; L2 tổng 11,5 MiB, L3 24 MiB \\
+    RAM & Một thanh 8 GB DDR5-4800, dùng được 7,63 GiB; còn trống 0,86 GiB trước khi đo E9 và 0,74 GiB trước khi đo E9K \\
+    Ổ đĩa chứa tệp & SSD NVMe Intel SSDPEKNU512GZ \\
+    Hệ điều hành & Windows 11 Home Single Language 10.0.26300 \\
+    Trình biên dịch & GCC 15.1.0 (MSYS2 UCRT64), cùng cờ biên dịch với máy đo chính \\
+    Thiết lập OpenMP & \texttt{OMP\_DYNAMIC=false}; không ghim luồng vào lõi, vì OpenMP của GCC trên Windows không hỗ trợ \\
+    Điều kiện máy & Cắm sạc, chế độ nguồn Performance; VS Code và các chương trình nền vẫn mở, khi đo E9 có thêm trình duyệt \\
+    Ngày đo & 25/12/2026: E9 lúc 11 giờ 53, E9K lúc 21 giờ 03 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Cách đo.} Tệp dữ liệu có $N = 10^9$ phần tử \texttt{float} phân phối đều, dài 4,00 GB (3,73 GiB), tức gấp hơn bốn lần bộ nhớ trống. Các tham số cố định là $B = 256$ và khối $2^{20}$ phần tử (4 MiB), nên tệp được chia thành 954 khối. Số luồng $T$ lần lượt là 1, 2, 4, 8, 16 và 20. Mỗi cấu hình chạy một lần khởi động không ghi, rồi đo 7 lần và lấy trung vị. Thời gian tính từ lúc mở tệp đến khi gộp xong. Sau mỗi lần đo, kết quả được so từng bin với đáp án do V0 đếm tuần tự trên từng khối của cùng tệp; cả 42 lần đều khớp.
+
+Phần phụ E9K giữ $T = 16$, dùng cùng tệp và cùng cách đo, chỉ đổi kích thước khối: $2^{14}$, $2^{16}$, $2^{18}$, $2^{20}$ và $2^{22}$ phần tử, tức từ 64 KiB đến 16 MiB. Cả 35 lần đo đều khớp đáp án.
+
+Windows có thể giữ lại một phần tệp trong RAM sau lần đọc trước, khiến lần đọc sau nhanh giả tạo. Để kiểm tra, script đo so số byte thực đọc từ ổ đĩa với số byte chương trình yêu cầu. Tỉ lệ này từ 101\% đến 110\% ở E9 và xấp xỉ 100\% ở E9K, nên dữ liệu gần như đều đến từ SSD. Phần vượt 100\% là do bộ đếm tính cả lượt đọc của các chương trình khác trên cùng ổ.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thời gian (giây) và bộ nhớ của V6 theo số luồng, E9, N = $10^9$, B = 256, khối 4 MiB. Tăng tốc tính so với V6 chạy 1 luồng}\label{bang:v6}
+  \begin{tabular}{R{0.6cm}R{1.1cm}R{1.2cm}R{1.1cm}R{2.4cm}R{1.5cm}R{1.5cm}R{1.7cm}}
+    \toprule
+    \textbf{T} & \textbf{Đọc} & \textbf{Đếm} & \textbf{Tổng} & \textbf{Nhỏ nhất – lớn nhất} & \textbf{Tăng tốc đếm} & \textbf{Tăng tốc tổng} & \textbf{RAM cao nhất (MiB)} \\
+    \midrule
+    1  & 2,46 & 1,077 & 3,54 & 3,14 – 3,82  & 1,0  & 1,00 & 8,2 \\
+    2  & 2,73 & 0,607 & 3,36 & 2,96 – 4,15  & 1,8  & 1,05 & 12,1 \\
+    4  & 2,55 & 0,284 & 2,84 & 2,40 – 10,96 & 3,8  & 1,25 & 18,7 \\
+    8  & 2,09 & 0,144 & 2,25 & 2,18 – 2,41  & 7,5  & 1,57 & 36,6 \\
+    16 & 2,34 & 0,073 & 2,43 & 2,34 – 2,53  & 14,7 & 1,46 & 68,8 \\
+    20 & 2,35 & 0,059 & 2,44 & 2,35 – 2,51  & 18,2 & 1,45 & 85,0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Trong Bảng~\ref{bang:v6}, cột Đọc và Đếm là thời gian trung bình của một luồng, vì các luồng đọc và đếm xen kẽ nhau. Khởi tạo và gộp không quá vài mili giây nên không ghi riêng.
+
+\textbf{V6 cần rất ít bộ nhớ.} Với 16 luồng, chương trình dùng nhiều nhất 68,8 MiB để đếm một tệp 3,73 GiB. Con số này khớp với công thức ở mục~\ref{muc:v6}: 16 vùng đệm 4 MiB chiếm 64 MiB, phần còn lại là của chương trình và thư viện. Bộ nhớ tăng theo $T$ chứ không theo $N$.
+
+\textbf{Phần đếm tăng tốc tốt, cả chương trình thì không.} Với 16 luồng, thời gian đếm giảm 14,7 lần, nhưng tổng thời gian chỉ giảm 1,46 lần. Lý do là phần đọc hầu như không nhanh lên: ổ đĩa cung cấp khoảng 1,6~GB/s với 1 luồng và từ 1,5 đến 1,9~GB/s với nhiều luồng hơn. Khi chạy 1 luồng, đọc đã chiếm 69\% tổng thời gian; với 16 luồng, tỉ lệ này là 96\%. Theo định luật Amdahl, nếu chỉ phần đếm được tăng tốc thì cả chương trình nhanh lên nhiều nhất $3{,}54 / 2{,}46 \approx 1{,}44$ lần, gần đúng mức đo được.
+
+\textbf{Từ 8 luồng trở lên, thời gian tương đương nhau.} Ba mức 8, 16 và 20 luồng lệch nhau dưới 9\%, nên không đủ để xếp hạng. Vì ổ đĩa đã là điểm nghẽn, thêm luồng chỉ tốn thêm bộ nhớ.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thời gian (giây) và bộ nhớ của V6 theo kích thước khối, E9K, N = $10^9$, B = 256, 16 luồng}\label{bang:v6khoi}
+  \begin{tabular}{R{1.6cm}R{1.6cm}R{1.2cm}R{1.2cm}R{1.2cm}R{2.4cm}R{2.0cm}}
+    \toprule
+    \textbf{Khối} & \textbf{Số khối} & \textbf{Đọc} & \textbf{Đếm} & \textbf{Tổng} & \textbf{Nhỏ nhất – lớn nhất} & \textbf{RAM cao nhất (MiB)} \\
+    \midrule
+    64 KiB  & 61.036 & 4,22 & 0,070 & 4,30 & 4,15 – 5,12 & 6,8 \\
+    256 KiB & 15.259 & 3,05 & 0,067 & 3,13 & 2,89 – 3,19 & 8,8 \\
+    1 MiB   & 3.815  & 2,43 & 0,069 & 2,51 & 2,34 – 2,63 & 20,8 \\
+    4 MiB   & 954    & 2,43 & 0,075 & 2,53 & 2,49 – 2,69 & 68,8 \\
+    16 MiB  & 239    & 2,29 & 0,076 & 2,46 & 2,34 – 3,01 & 260,9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Khối từ 1 MiB trở lên là đủ lớn.} Theo Bảng~\ref{bang:v6khoi}, ba cỡ 1, 4 và 16 MiB cho tổng thời gian lệch nhau không quá 4\%, tức tương đương. Khối nhỏ hơn thì chậm đi: so với khối 4 MiB, khối 256 KiB chậm hơn 23\% và khối 64 KiB chậm gấp 1,70 lần. Phần chậm thêm nằm ở cột Đọc, còn thời gian đếm gần như không đổi. Cách giải thích hợp lý là mỗi lần đọc đều tốn một khoản chi phí cố định, mà khối 64 KiB cần số lần đọc gấp 64 lần khối 4 MiB; nhóm chưa đo riêng chi phí này.
+
+Các cỡ khối ở Bảng~\ref{bang:v6khoi} được đo theo thứ tự từ nhỏ đến lớn. Để loại trừ ảnh hưởng của thứ tự, nhóm đo lại theo thứ tự ngược, bỏ cỡ 4 MiB, mỗi cỡ 3 lần. Trung vị với khối 16 MiB, 1 MiB, 256 KiB và 64 KiB lần lượt là 2,37; 2,38; 2,94 và 4,18 giây, cho cùng nhận xét.
+
+\textbf{Khối quá lớn chỉ tốn bộ nhớ.} Từ 1 lên 16 MiB, bộ nhớ tăng từ 20,8 lên 260,9 MiB mà không nhanh hơn. Mức mặc định 4 MiB của V6 đủ nhanh; nếu máy thiếu RAM thì có thể giảm xuống 1 MiB mà tốc độ vẫn tương đương.
+
+\textbf{Độ tin cậy và giới hạn.} Số đo ở 1 đến 4 luồng dao động mạnh, có một lần ở $T = 4$ mất tới 10,96 giây. Nguyên nhân có thể là RAM trống ít và các chương trình khác cùng dùng ổ đĩa, nhưng nhóm chưa kiểm chứng. Tệp thử lớn hơn RAM còn trống nhưng vẫn nhỏ hơn tổng RAM 7,63 GiB; nhóm chưa thử tệp lớn hơn cả tổng RAM. E9 cũng chỉ đo một phân phối và một ổ đĩa, còn E9K chỉ đo ở 16 luồng, nên cỡ khối phù hợp có thể khác trên ổ đĩa khác.
+
+\textbf{Kết luận.} V6 đếm được tệp lớn hơn bộ nhớ trống với vài chục MiB RAM. Trên máy này, khoảng 8 luồng và khối từ 1 đến 4 MiB là đủ; muốn nhanh hơn nữa thì phải có ổ đĩa đọc nhanh hơn, chứ không phải thêm luồng.

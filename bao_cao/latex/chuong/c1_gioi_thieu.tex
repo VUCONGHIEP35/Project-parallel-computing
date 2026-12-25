@@ -80,8 +80,8 @@ Giống histogram, đây là một phép gộp: mỗi luồng tính tổng riên
 Câu hỏi chính của đề tài là: với $N$, $B$, $T$ và loại dữ liệu cho trước, nên dùng phương án nào? Để trả lời, nhóm đặt ba mục tiêu:
 
 \begin{itemize}
-  \item Cài đặt bảy phương án V0, V1, V2, V3a, V3b, V4 và V5 với cùng một giao diện hàm, và kiểm tra từng bin của mỗi phương án khớp với bản tuần tự V0.
-  \item Thực hiện tám thí nghiệm E1–E8 (mục~\ref{muc:thinghiem}) về số luồng, số bin, phân phối dữ liệu, thời gian từng pha, ứng dụng trên ảnh, tích vô hướng, khoảng đệm giữa các mảng cục bộ và phương án chia khối cho số bin rất lớn.
+  \item Cài đặt bảy phương án V0, V1, V2, V3a, V3b, V4 và V5 với cùng một giao diện hàm, và kiểm tra từng bin của mỗi phương án khớp với bản tuần tự V0. Thêm phương án V6 cho tệp dữ liệu lớn hơn bộ nhớ.
+  \item Thực hiện chín thí nghiệm E1–E9 (mục~\ref{muc:thinghiem}) về số luồng, số bin, phân phối dữ liệu, thời gian từng pha, ứng dụng trên ảnh, tích vô hướng, khoảng đệm giữa các mảng cục bộ, phương án chia khối cho số bin rất lớn và dữ liệu đọc theo khối từ tệp.
   \item Từ số đo, đề xuất cách chọn phương án cho từng trường hợp (mục~\ref{muc:tonghop}).
 \end{itemize}
 
@@ -89,7 +89,7 @@ Phạm vi của đề tài:
 
 \begin{itemize}
   \item Ngôn ngữ C11 và OpenMP trên một máy nhiều lõi dùng chung bộ nhớ. Không xét GPU, MPI hay hệ nhiều máy.
-  \item Với histogram, $N$ từ $10^6$ đến $10^8$ (riêng ảnh lớn nhất có $2{,}7 \cdot 10^8$ điểm), $B$ từ 16 đến 1.048.576 (riêng E7 thêm $B = 1$ và $B = 4$, E8 thêm $B = 4.194.304$), $T$ từ 1 đến 22.
+  \item Với histogram, $N$ từ $10^6$ đến $10^8$ (riêng ảnh lớn nhất có $2{,}7 \cdot 10^8$ điểm, E9 dùng $N = 10^9$), $B$ từ 16 đến 1.048.576 (riêng E7 thêm $B = 1$ và $B = 4$, E8 thêm $B = 4.194.304$), $T$ từ 1 đến 22.
   \item Sáu loại dữ liệu: đều, chuẩn, Zipf với $s = 1{,}1$ và $s = 1{,}5$, một bin, đã sắp xếp. Ngoài ra có ảnh xám tổng hợp ở ba kích thước.
 \end{itemize}
 

@@ -14,7 +14,7 @@ Chương trình viết bằng C11 và OpenMP. Thư mục \texttt{include/} chứ
 \texttt{tests/} chứa kiểm thử, \texttt{scripts/} và \texttt{analysis/} chứa các kịch bản chạy thí
 nghiệm, tính thống kê và vẽ hình.
 
-Mọi phương án histogram đều có cùng một chữ ký hàm, khai báo trong \texttt{include/hist.h}:
+Các phương án histogram V0–V5 đều có cùng một chữ ký hàm, khai báo trong \texttt{include/hist.h}:
 \begin{lstlisting}
 typedef void (*hist_fn)(const float *x, size_t n, int bins,
                         uint64_t *out, timing_t *tm);
@@ -22,6 +22,7 @@ typedef void (*hist_fn)(const float *x, size_t n, int bins,
 Hàm nhận \texttt{n} phần tử \texttt{x}, đếm vào mảng \texttt{out} gồm \texttt{bins} ô, và ghi thời
 gian từng pha vào \texttt{tm}. Nhờ cùng chữ ký, chương trình đo và bộ kiểm thử chỉ cần một bảng tên hàm
 là gọi được mọi phương án theo đúng một cách, và thêm phương án mới chỉ là thêm một dòng vào bảng.
+Riêng V6 đọc dữ liệu từ tệp nên có chữ ký khác (mục~\ref{muc:v6}).
 Bảng~\ref{bang:phuongan} liệt kê các phương án.
 
 \begin{table}[htbp]
@@ -38,6 +39,7 @@ Bảng~\ref{bang:phuongan} liệt kê các phương án.
     V3b & \texttt{hist\_local\_parmerge} & Mỗi luồng một mảng cục bộ & Song song theo bin \\
     V4  & \texttt{hist\_omp\_reduce}     & Mệnh đề \texttt{reduction} trên mảng, OpenMP tự tạo mảng riêng & OpenMP tự gộp \\
     V5  & \texttt{hist\_partition}      & Dồn dữ liệu theo dải bin, mỗi dải một luồng đếm; ít bin thì gọi V3b & Không cần \\
+    V6  & \texttt{hist\_file}           & Tệp lớn hơn bộ nhớ: mỗi luồng tự đọc từng khối của tệp rồi đếm vào mảng cục bộ & Song song theo bin \\
     –   & \texttt{hist\_local\_nopad}    & Như V3b nhưng không có khoảng đệm, chỉ dùng làm đối chứng ở mục~\ref{muc:khoangdem} & Song song theo bin \\
     \bottomrule
   \end{tabular}
@@ -217,6 +219,54 @@ theo đường chia khối, dùng cho thí nghiệm và kiểm thử.
 
 
 
+\section{Dữ liệu lớn hơn bộ nhớ: V6}\label{muc:v6}
+
+Các phương án V0–V5 đều cần toàn bộ mảng $x$ nằm trong RAM. Với $N = 10^9$, mảng này dài 3,73 GiB, và
+nhiều máy không còn đủ chỗ trống. V6 đọc dữ liệu thẳng từ tệp \texttt{.bin} theo từng khối, nên không
+bao giờ giữ cả mảng trong bộ nhớ. Histogram hợp với cách làm này vì mỗi phần tử chỉ cần đọc một lần:
+đếm xong một khối thì có thể bỏ khối đó và dùng lại vùng nhớ cho khối kế tiếp.
+
+Tệp được chia thành $K = \lceil N / \mathit{block} \rceil$ khối, mặc định mỗi khối $2^{20}$ phần tử
+(4 MiB; mục~\ref{muc:filelon} đo các cỡ khác). Cách đơn giản nhất là một luồng đọc, các luồng còn lại cùng đếm khối vừa đọc, nhưng như vậy
+các luồng đếm phải chờ mỗi lần đọc. V6 để mỗi luồng tự đọc khối của mình rồi đếm luôn, như
+Mã~\ref{ma:v6}.
+
+\begin{lstlisting}[caption={V6 đọc và đếm theo khối (rút gọn từ \texttt{hist\_file.c})}, label={ma:v6}]
+#pragma omp parallel num_threads(T)
+{
+    uint64_t *h = local + omp_get_thread_num() * stride; /* đếm */
+    float *buf = malloc(block * sizeof *buf);  /* vùng đệm */
+    FILE *f = dataset_open(path, &n);          /* tự mở tệp */
+    #pragma omp for schedule(dynamic, 1)
+    for (long long k = 0; k < K; k++) {
+        size_t first = k * block;
+        size_t m = min(block, n - first);  /* khối cuối có thể thiếu */
+        seek(f, HEADER + first * sizeof(float));
+        fread(buf, sizeof(float), m, f);
+        for (size_t i = 0; i < m; i++) h[bin_of(buf[i], bins)]++;
+    }
+}
+/* gộp T mảng cục bộ song song theo bin, như V3b */
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Không tranh chấp khi ghi.} Mỗi luồng có vùng đệm và mảng đếm riêng, các mảng đếm cách
+        nhau như ở mục~\ref{muc:chiasegia}. Mỗi luồng tự mở tệp nên có vị trí đọc riêng, không cần khóa.
+  \item \textbf{Chia khối động.} Thời gian đọc mỗi khối không đều, nên luồng nào xong trước thì nhận
+        khối kế tiếp.
+  \item \textbf{Gộp một lần.} Mảng đếm của mỗi luồng được cộng dồn qua mọi khối, và chỉ gộp một lần sau
+        khối cuối cùng.
+  \item \textbf{Bộ nhớ không phụ thuộc $N$.} V6 cần khoảng $T \cdot \mathit{block} \cdot 4$ byte cho
+        vùng đệm và $T \cdot B \cdot 8$ byte cho mảng đếm. Với $T = 16$, $B = 256$, tổng cộng khoảng 64 MiB.
+\end{itemize}
+
+Các luồng vẫn dùng chung một ổ đĩa. Vì thế V6 chỉ tăng tốc được phần đếm; phần đọc bị giới hạn bởi tốc
+độ của ổ, dù có bao nhiêu luồng. Mục~\ref{muc:filelon} đo mức giới hạn này.
+
+Do đọc từ tệp, V6 không dùng chung chữ ký \texttt{hist\_fn}: hàm nhận đường dẫn thay cho mảng $x$, và
+trả về mã lỗi khi không mở được tệp hoặc tệp bị cụt.
+
+
 \section{Tránh chia sẻ giả}\label{muc:chiasegia}
 
 Mỗi luồng có mảng riêng chưa có nghĩa là các luồng không cản trở nhau. Nếu $T$ mảng cục bộ nằm sát
@@ -273,16 +323,18 @@ thử chính. Bảng~\ref{bang:kiemthu} tóm tắt các nhóm ca kiểm thử.
     Đường chia khối của V5 & $B$ = 65; 1.000; 70.001; $2^{16}+1$; $2^{20}$ (dải cuối thiếu), $n$ = 0, 1, 5, 40,
                        có NaN và vô cùng. Chạy thêm toàn bộ \texttt{test\_hist} với \texttt{HIST\_PART\_SHIFT=6}
                        (dải 64 bin) để mọi ca có $B > 64$ ở trên đều đi qua đường chia khối & Đạt \\
+    Đọc theo khối của V6 & 6 phân phối, 4 giá trị $B$, 5 kích thước khối, so từng bin với V0; tệp rỗng, tệp bị cụt,
+                       tệp không tồn tại & Đạt \\
     Lỗi bộ nhớ & Chạy lại toàn bộ với AddressSanitizer và UndefinedBehaviorSanitizer (\texttt{make debug}) & Đạt \\
     Tranh chấp dữ liệu & Chạy lại toàn bộ với ThreadSanitizer, biên dịch bằng Clang 18
-                         (\texttt{make tsan}, chạy trên CI) & Đạt \\
+                         (\texttt{make tsan}, chạy trên CI). V6 được thêm sau, chưa chạy với công cụ này & Đạt \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Bốn chương trình kiểm thử (môi trường, đọc ghi dữ liệu, histogram, tích vô hướng) đều chạy với 1, 2, 4
-và 8 luồng, tổng cộng 16 lượt. Thêm 2 lượt chạy lại kiểm thử histogram với \texttt{HIST\_PART\_SHIFT=6}
-ở 1 và 4 luồng, thành 18 lượt. Lệnh \texttt{make test} cho kết quả 18 đạt, 0 lỗi; \texttt{make debug}
+Năm chương trình kiểm thử (môi trường, đọc ghi dữ liệu, histogram, histogram từ tệp, tích vô hướng) đều
+chạy với 1, 2, 4 và 8 luồng, tổng cộng 20 lượt. Thêm 2 lượt chạy lại kiểm thử histogram với \texttt{HIST\_PART\_SHIFT=6}
+ở 1 và 4 luồng, thành 22 lượt. Lệnh \texttt{make test} cho kết quả 22 đạt, 0 lỗi; \texttt{make debug}
 cũng vậy.
 
 Mỗi khi có thay đổi được đề nghị gộp vào nhánh chính, hệ thống kiểm tra tự động (CI) trên GitHub Actions

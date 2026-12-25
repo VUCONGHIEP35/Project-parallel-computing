@@ -9,7 +9,7 @@
 #define BIN_MAGIC   "HIST"
 #define BIN_VERSION 1
 #define BIN_F32     1
-#define HEADER_SIZE 32
+#define HEADER_SIZE DATASET_HEADER_SIZE
 
 /* Ghi/doc so nguyen theo thu tu little-endian tung byte, khong phu thuoc may. */
 static void put_le(uint8_t *p, uint64_t v, int nbytes) {
@@ -48,12 +48,11 @@ int dataset_save(const char *path, const dataset_t *ds, dist_t dist, uint64_t se
     return ok ? 0 : -1;
 }
 
-int dataset_load(const char *path, dataset_t *ds) {
-    if (!path || !ds || !host_is_little_endian()) return -1;
-    memset(ds, 0, sizeof *ds);
+FILE *dataset_open(const char *path, size_t *n) {
+    if (!path || !n || !host_is_little_endian()) return NULL;
 
     FILE *f = fopen(path, "rb");
-    if (!f) return -1;
+    if (!f) return NULL;
 
     uint8_t hdr[HEADER_SIZE];
     if (fread(hdr, 1, HEADER_SIZE, f) != HEADER_SIZE ||
@@ -61,10 +60,20 @@ int dataset_load(const char *path, dataset_t *ds) {
         get_le(hdr + 4, 2) != BIN_VERSION ||
         get_le(hdr + 6, 2) != BIN_F32) {
         fclose(f);
-        return -1;
+        return NULL;
     }
+    *n = (size_t)get_le(hdr + 8, 8);
+    return f;
+}
 
-    size_t n = (size_t)get_le(hdr + 8, 8);
+int dataset_load(const char *path, dataset_t *ds) {
+    if (!ds) return -1;
+    memset(ds, 0, sizeof *ds);
+
+    size_t n;
+    FILE *f = dataset_open(path, &n);
+    if (!f) return -1;
+
     float *x = xaligned_alloc(64, n * sizeof(float));
     if (!x || (n > 0 && fread(x, sizeof(float), n, f) != n)) {   /* file ngan hon khai bao -> loi */
         xaligned_free(x);

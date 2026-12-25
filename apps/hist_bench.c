@@ -11,6 +11,8 @@
  *   --seed S                                                              mac dinh 1
  *   --file F,..      doc file .bin (t_io = thoi gian doc), thay cho --dist/--n
  *   --image F,..     doc anh PGM (t_io), doi x = p/256 (t_conv)
+ *   --stream F,..    file .bin, doc va dem tung khoi bang hist_file (V6), khong nap ca file vao RAM
+ *   --block N        so phan tu moi khoi cua --stream                     mac dinh 1048576
  *   --bins B,..                                                           mac dinh 256
  *   --threads T,..                                                        mac dinh omp_get_max_threads()
  *   --variants V,..  ten ham, xem --list                                  mac dinh tat ca
@@ -132,7 +134,7 @@ static unsigned long long checksum(const uint64_t *h, int bins) {
 
 static void usage(void) {
     fprintf(stderr, "Cach dung: hist_bench [--dist D,..] [--n N,..] [--seed S] [--file F,..]"
-                    " [--image F,..]\n                  [--bins B,..] [--threads T,..]"
+                    " [--image F,..] [--stream F,..] [--block N]\n                  [--bins B,..] [--threads T,..]"
                     " [--variants V,..] [--runs R] [--max-mb M] [--no-header] [--list]\n"
                     "Chi tiet o dau file apps/hist_bench.c\n");
 }
@@ -213,9 +215,70 @@ static void bench_dataset(const config_t *c, const dataset_t *ds, const char *dn
     }
 }
 
+/* Dap an cho --stream: 1 thread doc lan luot tung khoi, dem bang hist_seq roi cong don. */
+static int stream_ref(const char *path, int bins, size_t block, uint64_t *ref) {
+    size_t n;
+    FILE *f = dataset_open(path, &n);
+    float *x = malloc(block * sizeof *x);
+    uint64_t *h = malloc((size_t)bins * sizeof *h);
+    int ok = f && x && h;
+    memset(ref, 0, (size_t)bins * sizeof *ref);
+    for (size_t done = 0; ok && done < n; ) {
+        size_t m = n - done < block ? n - done : block;
+        if (fread(x, sizeof *x, m, f) != m) { ok = 0; break; }
+        hist_seq(x, m, bins, h, NULL);
+        for (int b = 0; b < bins; b++) ref[b] += h[b];
+        done += m;
+    }
+    if (f) fclose(f);
+    free(x);
+    free(h);
+    return ok ? 0 : -1;
+}
+
+/* Do hist_file (V6) truc tiep tu file, voi moi (bins, threads). Tra ve 0 neu chay duoc het. */
+static int bench_stream(const config_t *c, const char *path, size_t block) {
+    const char *dname = bin_dist_name(path);
+    for (int ib = 0; ib < c->nb; ib++) {
+        const int bins = c->bins[ib];
+        uint64_t *ref = malloc((size_t)bins * sizeof *ref);
+        uint64_t *out = malloc((size_t)bins * sizeof *out);
+        int ok = ref && out && stream_ref(path, bins, block, ref) == 0;
+        for (int it = 0; ok && it < c->nt; it++) {
+            const int T = c->threads[it];
+            omp_set_num_threads(T);
+            for (int r = 0; r <= c->runs; r++) {   /* r = 0: khoi dong, bo */
+                timing_t tm;
+                size_t n;
+                if (hist_file(path, bins, block, out, &n, &tm) != 0) { ok = 0; break; }
+                if (r == 0) continue;
+                int same = memcmp(out, ref, (size_t)bins * sizeof *out) == 0;
+                if (!same) {
+                    bad++;
+                    fprintf(stderr, "SAI: hist_file khac hist_seq (%s bins=%d T=%d run %d)\n",
+                            path, bins, T, r);
+                }
+                char ts[32];
+                now_iso(ts, sizeof ts);
+                printf("%s,%s,%s,%s,%zu,%d,%s,%d,%s,%d,%.9f,%.9f,%.9f,%.9f,%.9f,%.9f,%llu,%d\n",
+                       ts, c->host, c->kernel, "hist_file", n, bins, dname, T, "dynamic", r,
+                       tm.t_io, 0.0, tm.t_init, tm.t_compute, tm.t_merge, tm.t_total,
+                       checksum(out, bins), same);
+                fflush(stdout);
+            }
+        }
+        free(ref);
+        free(out);
+        if (!ok) { fprintf(stderr, "khong doc duoc %s hoac thieu bo nho\n", path); return -1; }
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     char *dists[MAXLIST], *ns[MAXLIST], *files[MAXLIST], *images[MAXLIST], *items[MAXLIST];
-    int nd = 0, nn = 0, nf = 0, ni = 0, header = 1;
+    char *streams[MAXLIST];
+    int nd = 0, nn = 0, nf = 0, ni = 0, nst = 0, header = 1;
+    size_t block = 1 << 20;
     char def_dist[] = "uniform", def_n[] = "1e6";
     size_t seed = 1;
     config_t c = { .nb = 0, .nt = 0, .nv = 0, .runs = 7, .max_mb = 2500 };
@@ -239,6 +302,10 @@ int main(int argc, char **argv) {
             if ((nf = split(val, files)) < 1) { usage(); return 2; }
         } else if (!strcmp(a, "--image")) {
             if ((ni = split(val, images)) < 1) { usage(); return 2; }
+        } else if (!strcmp(a, "--stream")) {
+            if ((nst = split(val, streams)) < 1) { usage(); return 2; }
+        } else if (!strcmp(a, "--block")) {
+            if (parse_count(val, 1e9, &block) || block < 1) { usage(); return 2; }
         } else if (!strcmp(a, "--seed")) {
             if (parse_count(val, 1e18, &seed)) { usage(); return 2; }
         } else if (!strcmp(a, "--runs")) {
@@ -287,7 +354,9 @@ int main(int argc, char **argv) {
         printf("timestamp,host,kernel,variant,n,bins,dist,threads,schedule,run,"
                "t_io,t_conv,t_init,t_compute,t_merge,t_total,checksum,ok\n");
 
-    if (nf || ni) {
+    if (nf || ni || nst) {
+        for (int j = 0; j < nst; j++)
+            if (bench_stream(&c, streams[j], block) != 0) return 1;
         /* du lieu tu file: doc lam nong 1 lan (bo), roi do t_io o lan doc thu hai */
         for (int j = 0; j < nf; j++) {
             dataset_t ds;
