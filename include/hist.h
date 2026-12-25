@@ -37,4 +37,10 @@ void hist_omp_reduce(const float *x, size_t n, int bins, uint64_t *out, timing_t
 void hist_local_nopad(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm);    /* E7: V3b khong padding - B */
 void hist_partition(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm);      /* V5: chia khoi hai luot - B */
 
+/* V6 - B: dem thang tu file .bin, dung cho file lon hon RAM. Moi thread tu doc va dem tung khoi
+ * `block` phan tu, gop mot lan o cuoi. Ghi so phan tu vao *n_out (duoc phep NULL).
+ * Tra ve 0 neu thanh cong; -1 neu file loi/thieu du lieu hoac thieu bo nho (khi do out khong bi ghi).
+ * t_io, t_init, t_compute la trung binh tren moi thread, vi cac thread doc va dem xen ke nhau. */
+int hist_file(const char *path, int bins, size_t block, uint64_t *out, size_t *n_out, timing_t *tm);
+
 #endif

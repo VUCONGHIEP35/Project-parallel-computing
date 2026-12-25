@@ -66,6 +66,7 @@ PGM nhị phân P5, maxval 255, đọc/ghi bằng `io_pgm.c` (không dùng thư 
 
 ```bash
 gen_data <phan_phoi> <n> <seed> <file.bin>      # vd: gen_data zipf1.5 1e8 1 ~/data/zipf15_1e8.bin
+gen_data big <phan_phoi> <n> <seed> <file.bin>  # n lớn hơn RAM: sinh từng khối 5e7 phần tử, khối j dùng seed + j
 gen_data image <rong> <cao> <seed> <file.pgm>   # vd: gen_data image 4096 4096 1 ~/data/img4096.pgm
 ```
 
@@ -94,6 +95,23 @@ void hist_xxx(const float *x, size_t n, int bins, uint64_t *out, timing_t *tm);
 | `hist_local_parmerge` | V3b, histogram cục bộ, gộp song song theo bin | B | có |
 | `hist_omp_reduce` | V4, V0 + `reduction(+:out[:bins])`, bản sao trên heap nhờ `allocate(omp_large_cap_mem_alloc: out)` | B | có |
 | `hist_local_nopad` | Chỉ dùng cho E7: như V3b nhưng không padding và không có khoảng trống 256 byte (`stride = bins`), các histogram cục bộ nằm sát nhau nên với B nhỏ nhiều thread ghi chung một cache line (false sharing). Kết quả vẫn đúng | B | có |
+
+### File lớn hơn RAM: `hist_file` (V6)
+
+```c
+int hist_file(const char *path, int bins, size_t block, uint64_t *out, size_t *n_out, timing_t *tm);
+```
+
+Không theo chữ ký `hist_fn` vì đầu vào là file `.bin`, không phải mảng. File được chia thành khối `block` phần tử; mỗi thread mở file riêng, tự đọc rồi đếm khối của mình vào mảng riêng (`schedule(dynamic, 1)`), cuối cùng gộp một lần như V3b. Bộ nhớ: `T·block·4 + T·bins·8` byte, không phụ thuộc n. Trả về -1 nếu file lỗi hoặc thiếu bộ nhớ.
+
+`t_io`, `t_init`, `t_compute` là trung bình trên mỗi thread, vì các thread đọc và đếm xen kẽ nhau.
+
+```bash
+build/release/bin/gen_data big uniform 1e9 1 ~/data/big.bin       # 3,7 GiB
+build/release/bin/hist_bench --stream ~/data/big.bin --bins 256 --threads 1,4,16 --runs 3
+```
+
+`--block N` đổi kích thước khối (mặc định 1048576). CSV ghi `variant = hist_file`, `schedule = dynamic`; `t_io` đo lại ở mỗi lần chạy, và cột `ok` đối chiếu với bản 1 thread đọc lần lượt từng khối.
 
 ### Quy tắc chia bin
 

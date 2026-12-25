@@ -5,7 +5,7 @@ Bảng~\ref{bang:phancong} lập từ lịch sử Git của nhánh \texttt{main}
 không tính các commit gộp nhánh. Số PR là số yêu cầu gộp (pull request) từ nhánh của từng người đã được
 gộp vào \texttt{main}, không tính các PR chỉ để cập nhật nhánh cá nhân theo \texttt{main}. Hai dòng Báo
 cáo và Slide ghi theo phân công của nhóm. V5 và thí nghiệm E8, E8K được thêm sau ngày này: B viết mã,
-C chạy đo trên máy đo chính.
+C chạy đo trên máy đo chính. V6 và thí nghiệm E9 cũng được thêm sau, do B viết mã và đo trên máy của B.
 
 \begin{table}[htbp]
   \centering
@@ -15,17 +15,17 @@ C chạy đo trên máy đo chính.
     & \textbf{Phạm Minh Hiếu (A)} & \textbf{Vũ Công Hiệp (B)} & \textbf{Nguyễn Bá Đức Huy (C)} \\
     \midrule
     Mã nguồn & Sinh dữ liệu 6 phân phối, đọc ghi \texttt{.bin} và PGM, \texttt{gen\_data}; V1, V2
-             & Khung dự án, \texttt{hist.h}, V0, V3a, V3b, V4, V5, bản không đệm; \texttt{hist\_bench}
+             & Khung dự án, \texttt{hist.h}, V0, V3a, V3b, V4, V5, V6, bản không đệm; \texttt{hist\_bench}
              & Tích vô hướng \texttt{dot.h}, D0–D5; \texttt{dot\_bench} \\
     Kiểm thử & \texttt{test\_io}; đối chiếu V1, V2 với V0
-             & \texttt{test\_hist}, ASan, TSan, CI trên GitHub Actions
+             & \texttt{test\_hist}, \texttt{test\_hist\_file}, ASan, TSan, CI trên GitHub Actions
              & \texttt{test\_env}, \texttt{test\_dot} \\
     Đo và phân tích & Kiểm tra môi trường trước khi đo; tách thời gian đổi kiểu ảnh; đo thử E3
-             & Kịch bản chạy E1–E5, E7, E8, thu thập cấu hình máy, tính thống kê, vẽ hình; phân tích E2, E4, E7, E8
+             & Kịch bản chạy E1–E5, E7–E9, thu thập cấu hình máy, tính thống kê, vẽ hình; phân tích E2, E4, E7, E8, E9
              & Chạy toàn bộ các lô đo chính trên máy đo; kịch bản E6; \texttt{docs/machine.md} \\
     Báo cáo & Chương 1, 4; mục 5.3, 5.5
-            & Chương 2 (trừ 2.5), 3; mục 5.2, 5.4, 5.6, 5.7
-            & Mục 2.5, 5.1, 5.8; Chương 6, 7 \\
+            & Chương 2 (trừ 2.5), 3; mục 5.2, 5.4, 5.6, 5.7, 5.8
+            & Mục 2.5, 5.1, 5.9; Chương 6, 7 \\
     Slide & 1, 2, 7, 10, 11, 12 & 3, 4, 5, 6, 8, 9 & 13 đến 18 \\
     Commit / PR & 12 / 7 & 16 / 11 & 16 / 13 \\
     \bottomrule

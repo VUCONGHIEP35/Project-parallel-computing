@@ -92,6 +92,34 @@
   captionpos=t, numberbychapter=true,
   extendedchars=true,
 }
+% listings chỉ biết ký tự 8 bit: với xelatex, chữ như "ả", "ị" trong khung mã bị đảo chỗ.
+% Khai báo thêm các chữ tiếng Việt để chúng được xử lý như chữ cái thường.
+\makeatletter
+\lst@InputCatcodes
+\def\lst@DefEC{%
+  \lst@CCECUse \lst@ProcessLetter
+  ^^80^^81^^82^^83^^84^^85^^86^^87^^88^^89^^8a^^8b^^8c^^8d^^8e^^8f%
+  ^^90^^91^^92^^93^^94^^95^^96^^97^^98^^99^^9a^^9b^^9c^^9d^^9e^^9f%
+  ^^a0^^a1^^a2^^a3^^a4^^a5^^a6^^a7^^a8^^a9^^aa^^ab^^ac^^ad^^ae^^af%
+  ^^b0^^b1^^b2^^b3^^b4^^b5^^b6^^b7^^b8^^b9^^ba^^bb^^bc^^bd^^be^^bf%
+  ^^c0^^c1^^c2^^c3^^c4^^c5^^c6^^c7^^c8^^c9^^ca^^cb^^cc^^cd^^ce^^cf%
+  ^^d0^^d1^^d2^^d3^^d4^^d5^^d6^^d7^^d8^^d9^^da^^db^^dc^^dd^^de^^df%
+  ^^e0^^e1^^e2^^e3^^e4^^e5^^e6^^e7^^e8^^e9^^ea^^eb^^ec^^ed^^ee^^ef%
+  ^^f0^^f1^^f2^^f3^^f4^^f5^^f6^^f7^^f8^^f9^^fa^^fb^^fc^^fd^^fe^^ff%
+  ^^^^0102^^^^0103^^^^0110^^^^0111^^^^0128^^^^0129^^^^0168^^^^0169^^^^01a0^^^^01a1%
+  ^^^^01af^^^^01b0^^^^1ea0^^^^1ea1^^^^1ea2^^^^1ea3^^^^1ea4^^^^1ea5^^^^1ea6^^^^1ea7%
+  ^^^^1ea8^^^^1ea9^^^^1eaa^^^^1eab^^^^1eac^^^^1ead^^^^1eae^^^^1eaf^^^^1eb0^^^^1eb1%
+  ^^^^1eb2^^^^1eb3^^^^1eb4^^^^1eb5^^^^1eb6^^^^1eb7^^^^1eb8^^^^1eb9^^^^1eba^^^^1ebb%
+  ^^^^1ebc^^^^1ebd^^^^1ebe^^^^1ebf^^^^1ec0^^^^1ec1^^^^1ec2^^^^1ec3^^^^1ec4^^^^1ec5%
+  ^^^^1ec6^^^^1ec7^^^^1ec8^^^^1ec9^^^^1eca^^^^1ecb^^^^1ecc^^^^1ecd^^^^1ece^^^^1ecf%
+  ^^^^1ed0^^^^1ed1^^^^1ed2^^^^1ed3^^^^1ed4^^^^1ed5^^^^1ed6^^^^1ed7^^^^1ed8^^^^1ed9%
+  ^^^^1eda^^^^1edb^^^^1edc^^^^1edd^^^^1ede^^^^1edf^^^^1ee0^^^^1ee1^^^^1ee2^^^^1ee3%
+  ^^^^1ee4^^^^1ee5^^^^1ee6^^^^1ee7^^^^1ee8^^^^1ee9^^^^1eea^^^^1eeb^^^^1eec^^^^1eed%
+  ^^^^1eee^^^^1eef^^^^1ef0^^^^1ef1^^^^1ef2^^^^1ef3^^^^1ef4^^^^1ef5^^^^1ef6^^^^1ef7%
+  ^^^^1ef8^^^^1ef9%
+  ^^00}
+\lst@RestoreCatcodes
+\makeatother
 \AtBeginDocument{\renewcommand{\lstlistingname}{Mã}}
 
 % ---------- Tiêu đề chương, mục (Heading 1/2/3) ----------

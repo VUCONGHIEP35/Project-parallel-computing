@@ -4,7 +4,7 @@
 % =====================================================================
 \chapter{MÔI TRƯỜNG VÀ PHƯƠNG PHÁP ĐO}\label{chuong:moitruong}
 
-Mọi số liệu ở Chương~\ref{chuong:ketqua} và Chương~\ref{chuong:tichvohuong} được đo trên cùng một máy, để các phương án so sánh được với nhau. Các máy khác của nhóm chỉ dùng để viết mã, kiểm thử và chạy thử.
+Mọi số liệu ở Chương~\ref{chuong:ketqua} và Chương~\ref{chuong:tichvohuong} được đo trên cùng một máy, để các phương án so sánh được với nhau. Ngoại lệ duy nhất là E9, chạy trên máy của B; cấu hình và điều kiện đo riêng của nó nằm ở mục~\ref{muc:filelon}. Ngoài E9, các máy khác của nhóm chỉ dùng để viết mã, kiểm thử và chạy thử.
 
 \section{Phần cứng và phần mềm}\label{muc:phancung}
 
@@ -69,11 +69,11 @@ Dữ liệu số được sinh thẳng trong bộ nhớ, thời gian sinh không
     \toprule
     \textbf{Pha} & \textbf{Nội dung} \\
     \midrule
-    \texttt{t\_io} & Đọc tệp ảnh (chỉ có ở E5) \\
+    \texttt{t\_io} & Đọc tệp: ảnh ở E5, tệp \texttt{.bin} ở E9 \\
     \texttt{t\_conv} & Đổi ảnh 8 bit sang số thực $x = p/256$ (chỉ có ở E5) \\
     \texttt{t\_init} & Cấp phát và xóa mảng đếm, kể cả các mảng cục bộ của V3a và V3b \\
     \texttt{t\_compute} & Vòng lặp đếm. Với V4, pha này gồm cả việc tạo và gộp các bản sao, do OpenMP tự làm. Với V5, pha này gồm cả bốn bước \\
-    \texttt{t\_merge} & Gộp các mảng cục bộ (chỉ có ở V3a và V3b) \\
+    \texttt{t\_merge} & Gộp các mảng cục bộ (chỉ có ở V3a, V3b và V6) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -82,17 +82,19 @@ Dữ liệu số được sinh thẳng trong bộ nhớ, thời gian sinh không
 
 \textbf{Kiểm tra kết quả.} Sau mỗi lần đo histogram, chương trình so từng bin với V0 trên cùng dữ liệu và ghi vào cột \texttt{ok}. Với tích vô hướng, điều kiện đạt là sai lệch tương đối so với D0 dưới $10^{-6}$. Mọi dòng số liệu dùng trong báo cáo đều đạt.
 
-\textbf{Thiết lập OpenMP.} Mọi vòng lặp chia việc bằng \texttt{schedule(static)}, trừ bước đếm bin của V5 dùng \texttt{schedule(dynamic)}. Mọi lần chạy đặt cùng ba biến môi trường \texttt{OMP\_PLACES=cores}, \texttt{OMP\_PROC\_BIND=close}, \texttt{OMP\_DYNAMIC=false}, để số luồng cố định và các luồng ít bị chuyển lõi.
+\begin{sloppypar}
+\textbf{Thiết lập OpenMP.} Mọi vòng lặp chia việc bằng \texttt{schedule(static)}, trừ bước đếm bin của V5 và vòng lặp theo khối của V6 dùng \texttt{schedule(dynamic)}. Trừ E9, mọi lần chạy đều đặt ba biến môi trường là \texttt{OMP\_PLACES=cores}, \texttt{OMP\_PROC\_BIND=close} và \texttt{OMP\_DYNAMIC=false}, để số luồng cố định và các luồng ít bị chuyển lõi.
+\end{sloppypar}
 
 \textbf{Điều kiện máy.} Máy cắm sạc, đặt chế độ Best performance và đóng các ứng dụng nặng. Script \texttt{collect\_env.sh} ghi cấu hình máy, cờ biên dịch, biến môi trường OpenMP và mã commit vào một tệp \texttt{.env.json} đi kèm mỗi tệp số liệu.
 
 \section{Các thí nghiệm}\label{muc:thinghiem}
 
-Bảng~\ref{bang:thinghiem} tóm tắt tám thí nghiệm. Ở các thí nghiệm có $T$ thay đổi, $T$ nhận các giá trị 1, 2, 4, 6, 8, 12, 14, 16, 20 và 22. E8 có thêm phần phụ E8K, đo riêng V5 với các kích thước khối khác nhau ở $N = 10^7$.
+Bảng~\ref{bang:thinghiem} tóm tắt chín thí nghiệm. Ở các thí nghiệm có $T$ thay đổi, $T$ nhận các giá trị 1, 2, 4, 6, 8, 12, 14, 16, 20 và 22; riêng E9 dùng 1, 2, 4, 8, 16 và 20. E8 có thêm phần phụ E8K, đo riêng V5 với các kích thước khối khác nhau ở $N = 10^7$. Tương tự, E9 có phần phụ E9K, đo V6 với năm kích thước khối ở $T = 16$.
 
 \begin{table}[htbp]
   \centering
-  \caption{Các thí nghiệm E1–E8}\label{bang:thinghiem}
+  \caption{Các thí nghiệm E1–E9}\label{bang:thinghiem}
   \begin{tabular}{L{0.8cm}L{3.3cm}L{3.5cm}L{5.7cm}}
     \toprule
     & \textbf{Mục tiêu} & \textbf{Cố định} & \textbf{Thay đổi} \\
@@ -105,6 +107,7 @@ Bảng~\ref{bang:thinghiem} tóm tắt tám thí nghiệm. Ở các thí nghiệ
     E6 & Tích vô hướng & Vector \texttt{float}, dữ liệu đều & $T$; 6 giá trị $N$ từ $10^4$ đến $10^8$; D0–D5, D3b \\
     E7 & Tác dụng của khoảng đệm & \texttt{uniform}, $N = 10^8$ & $T$; $B$ = 1, 4, 16, 256; V3b có và không có khoảng đệm \\
     E8 & Số bin rất lớn & $T = 16$ & $B$ = 65.536, 131.072, 262.144, 1.048.576, 4.194.304; $N = 10^7, 10^8$; 4 phân phối; V0, V1, V3b, V4, V5 \\
+    E9 & Tệp lớn hơn bộ nhớ trống (máy của B) & \texttt{uniform}, $N = 10^9$, $B = 256$ & $T$ với khối $2^{20}$ phần tử; khối từ $2^{14}$ đến $2^{22}$ phần tử với $T = 16$ (E9K); V6 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -134,7 +137,7 @@ trong đó $t$ tính bằng giây và $m$ là số byte đọc cho mỗi phần 
 
 \textbf{Đọc tệp từ bộ nhớ đệm.} Ảnh được đọc trước một lần rồi mới đo \texttt{t\_io}, nên \texttt{t\_io} là thời gian lấy tệp từ bộ nhớ đệm của hệ điều hành, không phải tốc độ ổ đĩa.
 
-\textbf{Ba lô đo.} Số liệu đến từ ba lô, ghi ở Bảng~\ref{bang:lodo}.
+\textbf{Nhiều lô đo.} Số liệu đến từ bốn lô, ghi ở Bảng~\ref{bang:lodo}.
 
 \begin{table}[htbp]
   \centering
@@ -146,8 +149,9 @@ trong đó $t$ tính bằng giây và $m$ là số byte đọc cho mỗi phần 
     E1, E6 & 01/12/2026 & \texttt{4bbe8f4} \\
     E2, E3, E4, E5, E7 & 03/12/2026 & \texttt{8f1c736} \\
     E8, E8K & 06/12/2026 & \texttt{7304ff2} \\
+    E9, E9K (máy của B) & 25/12/2026 & \texttt{5a44dd7}, thêm V6 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Giữa hai commit đầu, mã nguồn chỉ khác ở \texttt{hist\_local.c}: V3a và V3b có thêm khoảng trống 256 byte giữa các mảng cục bộ (mục~\ref{muc:khoangdem}). E6 không dùng mã này. E1 chỉ dùng $B = 256$, mức mà thay đổi có ảnh hưởng nhỏ: ở E2 với $N = 10^8$, thời gian của V3b là 17,2~ms trước và 15,7~ms sau khi sửa. Cũng ở E2 với $N = 10^8$, thời gian của V0 giữa hai lô đầu lệch nhau không quá 6,4\%. Tuy vậy, có cấu hình lẻ lệch tới 23\% (E3, \texttt{onebin}, $B = 16$). Lô thứ ba dùng mã có thêm V5, các phương án khác giữ nguyên. Nhóm không vẽ số liệu của các lô khác nhau trên cùng một hình.
+Giữa hai commit đầu, mã nguồn chỉ khác ở \texttt{hist\_local.c}: V3a và V3b có thêm khoảng trống 256 byte giữa các mảng cục bộ (mục~\ref{muc:khoangdem}). E6 không dùng mã này. E1 chỉ dùng $B = 256$, mức mà thay đổi có ảnh hưởng nhỏ: ở E2 với $N = 10^8$, thời gian của V3b là 17,2~ms trước và 15,7~ms sau khi sửa. Cũng ở E2 với $N = 10^8$, thời gian của V0 giữa hai lô đầu lệch nhau không quá 6,4\%. Tuy vậy, có cấu hình lẻ lệch tới 23\% (E3, \texttt{onebin}, $B = 16$). Lô thứ ba dùng mã có thêm V5, các phương án khác giữ nguyên. Lô thứ tư (E9) đo trên máy khác nên chỉ được xét riêng. Nhóm không vẽ số liệu của các lô khác nhau trên cùng một hình.
