@@ -1,9 +1,43 @@
 % Mục 5.2 Ảnh hưởng của số bin (E2) — Người viết: B – Hiệp · 2 trang
 \section{Ảnh hưởng của số bin}\label{muc:sobin}
-\ghichu{[B – Hiệp · E2 · 2 trang] N = $10^8$: V4 nhanh 8,4 lần ở B = 256, còn 3,2 lần ở B = 65.536 và 1,0 lần
-ở B = 1.048.576. Ở mức cuối atomic lại thắng (128~ms, so với V0 224~ms, V3b 227~ms) vì 128 MiB mảng cục bộ
-không vừa cache. Điểm giao nằm giữa 65.536 và 1.048.576, không có số đo ở giữa.
-Với N = $10^7$ ở B này, V0 nhanh nhất (20,7~ms; atomic 24,5; V3b 32,1).}
+
+\textbf{Câu hỏi.} Khi số bin tăng, phương án nào còn giữ được lợi thế, và có lúc nào thứ hạng đảo ngược không?
+
+\textbf{Cách đo (thí nghiệm E2).} Dữ liệu đều, 16 luồng, $B$ lần lượt là 16, 256, 4.096, 65.536 và
+1.048.576. Phần chính xét $N = 10^8$; nhóm cũng đo $N = 10^6$ và $10^7$ để xem điểm đảo hạng có phụ
+thuộc kích thước dữ liệu. V0 chạy một luồng. V2 không có trong thí nghiệm này vì đã quá chậm ở
+mục~\ref{muc:tangtoc}. Hình~\ref{hinh:sobin} là kết quả ở $N = 10^8$.
 
 \hinh{hinh_5_3_report.png}{Thời gian chạy theo số bin, N = $10^8$, 16 luồng, dữ liệu đều (hai trục logarit)}{hinh:sobin}
 
+\textbf{Từ 16 đến 4.096 bin, mảng cục bộ thắng rõ.} V3a, V3b và V4 chỉ mất từ 13,7 đến 18,1~ms, trong
+khi V0 mất từ 109,6 đến 131,6~ms. V4 nhanh hơn V0 8,0 lần ở $B = 16$ và 8,4 lần ở $B = 256$. Ba phương
+án chênh nhau dưới 20\% nên nhóm coi là tương đương. Ngược lại, V1 (atomic) mất 1.913~ms ở $B = 16$,
+chậm hơn V0 khoảng 17 lần, và 682~ms ở $B = 256$. Điều này khớp với dự đoán 2 ở mục~\ref{muc:chiphi}:
+ít bin thì các luồng liên tục giành nhau vài dòng đệm. Khi $B$ tăng, tranh chấp giảm và thời gian của V1
+giảm theo, nhưng đến $B = 4.096$ nó vẫn chậm hơn V0 (212,0 so với 131,6~ms).
+
+\textbf{Ở 65.536 bin, lợi thế thu hẹp.} V4 mất 35,7~ms, nhanh hơn V0 3,2 lần; V3b mất 31,1~ms. Mỗi mảng
+cục bộ lúc này dài 512 KiB, không còn vừa bộ đệm L1. Nhóm cho rằng đây là lý do mỗi phép cộng chậm đi.
+
+\textbf{Ở 1.048.576 bin, thứ hạng đảo ngược.} V1 chỉ mất 128,1~ms, nhanh hơn V0 (224,3~ms) khoảng 1,8
+lần. V3a, V3b và V4 mất từ 220,6 đến 239,6~ms, tương đương bản tuần tự dù dùng 16 luồng. Nhóm giải thích
+như sau. Mỗi mảng cục bộ dài 8 MiB và 16 mảng chiếm 128 MiB, gấp hơn 5 lần bộ đệm L3 24 MiB. Dữ liệu
+đều làm các lần ghi nhảy ngẫu nhiên khắp vùng nhớ này, nên phần lớn phép cộng phải chờ bộ nhớ chính.
+V1 chỉ có một mảng 8 MiB, vừa trong L3, và với hơn một triệu ô thì hai luồng hiếm khi ghi trùng dòng
+đệm, nên lệnh nguyên tử gần như không phải chờ. Nhóm không đo trực tiếp số lần trượt bộ đệm, nên đây là
+cách giải thích phù hợp với số liệu chứ chưa phải điều đã kiểm chứng.
+
+\textbf{Dữ liệu ít hơn thì mảng cục bộ thua sớm hơn.} Vẫn ở $B = 1.048.576$ nhưng với $N = 10^7$, V0
+nhanh nhất với 20,7~ms; V1 mất 24,5~ms, V3b 32,1~ms, V4 33,6~ms và V3a 42,6~ms. Với $N = 10^6$, V1 mất
+2,8~ms, V0 mất 3,8~ms, còn V3b mất đến 12,0~ms. Ở hai mức này $T \cdot B = 1{,}7 \cdot 10^7$ lớn hơn
+$N$, nên riêng việc xóa và cộng các mảng đã nhiều hơn việc đếm, đúng như dự đoán 4.
+
+\textbf{Giới hạn của kết quả.} Với $N = 10^8$, điểm mà V1 vượt lên nằm giữa 65.536 và 1.048.576 bin.
+Nhóm không đo ở giữa trong E2 nên không đưa ra con số cụ thể hơn. Nhóm cũng chỉ đo dữ liệu đều ở các
+mức $B$ này; với dữ liệu lệch, V1 sẽ gặp tranh chấp nhiều hơn và kết luận có thể khác.
+Thí nghiệm E8 ở mục~\ref{muc:chiakhoi} đo thêm $B = 2^{17}$, $2^{18}$, $2^{22}$ và dữ liệu lệch.
+
+\textbf{Kết luận.} Đến 65.536 bin, mảng cục bộ (V3, V4) là lựa chọn tốt nhất. Ở hơn một triệu bin, bộ
+nhớ của các mảng cục bộ trở thành gánh nặng: V1 thắng khi $N = 10^8$ và dữ liệu đều, còn khi $N = 10^7$
+thì chạy tuần tự lại nhanh nhất.

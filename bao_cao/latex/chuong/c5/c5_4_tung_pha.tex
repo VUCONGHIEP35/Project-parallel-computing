@@ -1,8 +1,37 @@
 % Mục 5.4 Thời gian theo từng pha (E4) — Người viết: B – Hiệp · 1,5 trang
 \section{Thời gian theo từng pha}\label{muc:tungpha}
-\ghichu{[B – Hiệp · E4 · 1,5 trang] B = 1.048.576: gộp song song 3,2~ms so với tuần tự 12,3~ms (3,8 lần),
-nhưng pha đếm mất 203–215~ms nên tổng gần như không đổi. V4 không tách được pha gộp.
-Ở B = 16 số đo V3a dao động mạnh (khoảng tứ phân vị bằng 73\% trung vị), không rút kết luận từ điểm đó.}
+
+\textbf{Câu hỏi.} Thời gian của các phương án mảng cục bộ nằm ở pha nào, và gộp song song có đáng làm không?
+
+\textbf{Cách đo (thí nghiệm E4).} $N = 10^8$, dữ liệu đều, 16 luồng, cùng năm mức $B$ như
+mục~\ref{muc:sobin}. Chương trình ghi riêng thời gian khởi tạo, đếm và gộp. V4 không tách được pha gộp
+nên phần này nằm trong cột đếm (mục~\ref{muc:v4}). Hình~\ref{hinh:tungpha} là kết quả.
 
 \hinh{hinh_5_5_report.png}{(a) Thời gian khởi tạo, đếm, gộp theo số bin của V3a, V3b, V4; (b) riêng pha gộp của V3a và V3b}{hinh:tungpha}
 
+\textbf{Đến 4.096 bin, hầu như toàn bộ thời gian là đếm.} Ở $B = 256$ và $B = 4.096$, pha khởi tạo và
+pha gộp của V3a và V3b đều dưới 0,1~ms trong tổng số khoảng 18 đến 20~ms. Gộp kiểu nào cũng không tạo ra
+khác biệt.
+
+\textbf{Gộp song song nhanh hơn 3,8 lần khi $B$ lớn.} Ở $B = 1.048.576$, pha gộp giảm từ 12,3~ms (V3a)
+xuống 3,2~ms (V3b). Ở $B = 65.536$, nó giảm từ 0,9 xuống 0,2~ms, cũng khoảng 3,8 lần. Con số này thấp
+hơn nhiều mức tối đa 16 lần mà mô hình cho phép (dự đoán 3). Nhóm cho rằng giới hạn nằm ở bộ nhớ: gộp
+là đọc lại toàn bộ 128 MiB mảng cục bộ, và đọc 128 MiB trong 3,2~ms tương ứng khoảng 42 GB/s, đã cùng cỡ
+với băng thông cao nhất đo được trên máy này, khoảng 63 GB/s (mục~\ref{muc:bangthong}).
+
+\textbf{Nhưng tổng thời gian gần như không đổi.} Ở $B = 1.048.576$, pha đếm mất 203,3~ms ở V3a và
+210,6~ms ở V3b, chiếm hơn 90\% tổng thời gian. Tổng của V3a, V3b và V4 lần lượt là 224,5, 221,3 và
+214,8~ms, tương đương nhau. Nếu bỏ hẳn được pha gộp, V3a cũng chỉ nhanh thêm khoảng 5\%.
+
+Pha đếm cũng là chỗ mô hình ở mục~\ref{muc:chiphi} lệch nhất. Số phần tử mỗi luồng phải đếm không đổi,
+nên theo công thức~\eqref{ct:local} thời gian đếm không phụ thuộc $B$. Thực tế nó tăng từ khoảng 18 đến
+20~ms ở $B = 4.096$ lên hơn 200~ms ở $B = 1.048.576$, tức là hơn 10 lần. Phép cộng vào ô đếm không có
+giá cố định như mô hình giả định, mà đắt dần khi mảng cục bộ không còn vừa bộ đệm.
+
+\textbf{Lưu ý về số liệu.} Ở $B = 16$, số đo của V3a dao động mạnh: khoảng tứ phân vị bằng 73\% trung vị.
+Nhóm không rút kết luận từ điểm này. E4 được đo tách khỏi E2, nên thời gian tổng của cùng một cấu hình
+có thể lệch nhau vài mili giây; nhóm chỉ so sánh các pha trong cùng E4.
+
+\textbf{Kết luận.} Gộp song song theo bin có tác dụng rõ trên chính pha gộp, nhưng pha gộp chỉ chiếm
+phần nhỏ. Muốn nhanh hơn ở số bin lớn thì phải giảm thời gian của pha đếm, tức là giảm lượng bộ nhớ mà
+các luồng ghi vào. Đó là mục tiêu của V5, đánh giá ở mục~\ref{muc:chiakhoi}.
