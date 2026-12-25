@@ -1,53 +1,291 @@
 % =====================================================================
-%  CHƯƠNG 3. CÀI ĐẶT — Người viết: B – Hiệp · khoảng 5 trang
+%  CHƯƠNG 3. CÀI ĐẶT — Người viết: B – Hiệp · khoảng 6 trang
 % =====================================================================
 \chapter{CÀI ĐẶT}\label{chuong:caidat}
 
-\ghichu{[B – Hiệp · khoảng 5 trang] Mỗi đoạn mã tối đa 15 dòng, chỉ giữ phần chính.
-Mã chèn bằng môi trường \texttt{lstlisting} có \texttt{caption} (ra “Mã 3.1”), xem mẫu trong README.}
+Chương này mô tả các phương án đã cài đặt cho bài toán đếm histogram, từ bản tuần tự đến các bản song
+song, và cách nhóm kiểm tra chúng cho kết quả đúng. Các đoạn mã được rút gọn từ mã nguồn: bỏ ép kiểu,
+phần đo thời gian và cấp phát bộ nhớ. Bản đầy đủ nằm trong thư mục \texttt{src/hist/}.
 
 \section{Cấu trúc chương trình}\label{muc:cautruc}
-\ghichu{Thư mục, giao diện chung \texttt{hist\_fn}, mọi phương án cùng chữ ký nên thay nhau được.}
+
+Chương trình viết bằng C11 và OpenMP. Thư mục \texttt{include/} chứa các khai báo dùng chung,
+\texttt{src/} chứa phần cài đặt, \texttt{apps/} chứa các chương trình đo và sinh dữ liệu,
+\texttt{tests/} chứa kiểm thử, \texttt{scripts/} và \texttt{analysis/} chứa các kịch bản chạy thí
+nghiệm, tính thống kê và vẽ hình.
+
+Mọi phương án histogram đều có cùng một chữ ký hàm, khai báo trong \texttt{include/hist.h}:
+\begin{lstlisting}
+typedef void (*hist_fn)(const float *x, size_t n, int bins,
+                        uint64_t *out, timing_t *tm);
+\end{lstlisting}
+Hàm nhận \texttt{n} phần tử \texttt{x}, đếm vào mảng \texttt{out} gồm \texttt{bins} ô, và ghi thời
+gian từng pha vào \texttt{tm}. Nhờ cùng chữ ký, chương trình đo và bộ kiểm thử chỉ cần một bảng tên hàm
+là gọi được mọi phương án theo đúng một cách, và thêm phương án mới chỉ là thêm một dòng vào bảng.
+Bảng~\ref{bang:phuongan} liệt kê các phương án.
 
 \begin{table}[htbp]
+  \centering
   \caption{Các phương án cài đặt histogram}\label{bang:phuongan}
-  \chotrong{Bảng 3.1 — điền nội dung}
+  \begin{tabular}{L{0.9cm}L{3.6cm}L{6.1cm}L{3.1cm}}
+    \toprule
+    \textbf{Mã} & \textbf{Hàm} & \textbf{Cách làm} & \textbf{Gộp kết quả} \\
+    \midrule
+    V0  & \texttt{hist\_seq}            & Một luồng đếm, là mốc so sánh và là đáp án & Không cần \\
+    V1  & \texttt{hist\_atomic}         & Dùng chung một mảng, mỗi phép cộng là một lệnh nguyên tử & Không cần \\
+    V2  & \texttt{hist\_critical}       & Dùng chung một mảng, mỗi lúc chỉ một luồng được cộng & Không cần \\
+    V3a & \texttt{hist\_local\_serial}   & Mỗi luồng một mảng cục bộ & Một luồng cộng \\
+    V3b & \texttt{hist\_local\_parmerge} & Mỗi luồng một mảng cục bộ & Song song theo bin \\
+    V4  & \texttt{hist\_omp\_reduce}     & Mệnh đề \texttt{reduction} trên mảng, OpenMP tự tạo mảng riêng & OpenMP tự gộp \\
+    V5  & \texttt{hist\_partition}      & Dồn dữ liệu theo dải bin, mỗi dải một luồng đếm; ít bin thì gọi V3b & Không cần \\
+    –   & \texttt{hist\_local\_nopad}    & Như V3b nhưng không có khoảng đệm, chỉ dùng làm đối chứng ở mục~\ref{muc:khoangdem} & Song song theo bin \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
 
 \section{Bản tuần tự V0}\label{muc:v0}
-\ghichu{Tính bin, kẹp $x = 1$ về bin cuối. Mã 3.1.}
+
+V0 (bản tuần tự) duyệt mảng $x$ một lần. Phần cần cẩn thận là tính số bin, vì đầu vào có thể chạm biên
+hoặc không hợp lệ. Mã~\ref{ma:v0} gồm hàm tính số bin \texttt{bin\_of} và vòng lặp của V0.
+
+\begin{lstlisting}[caption={Bản tuần tự V0}, label={ma:v0}]
+static inline int bin_of(float x, int bins) {
+    if (!(x > 0.0f)) return 0;         /* x <= 0 hoặc NaN */
+    if (x >= 1.0f)   return bins - 1;  /* x >= 1 hoặc +vô cùng */
+    int b = (int)(x * (float)bins);
+    return b < bins ? b : bins - 1;    /* phòng khi làm tròn lên B */
+}
+for (size_t i = 0; i < n; i++)
+    out[bin_of(x[i], bins)]++;
+\end{lstlisting}
+
+Với $x$ trong $[0, 1)$, số bin là phần nguyên của $x \cdot B$. Giá trị $x = 1$ được đưa về bin cuối.
+Hàm so sánh trước rồi mới ép kiểu, vì trong C, ép NaN, vô cùng hoặc một số quá lớn sang \texttt{int} là
+hành vi không xác định. Phép kẹp ở dòng cuối là lớp phòng ngừa: khi $x$ rất sát 1, tích $x \cdot B$
+cũng rất sát $B$, và phép kẹp bảo đảm chỉ số không bao giờ vượt ra ngoài mảng dù phép nhân làm tròn thế nào.
+
+Mọi phương án khác đều gọi chung \texttt{bin\_of}, nên khác biệt về thời gian chỉ đến từ cách cập nhật ô đếm.
 
 
 \section{Đồng bộ trực tiếp: V1 và V2}\label{muc:v1v2}
-\ghichu{\texttt{atomic} và \texttt{critical}. Mã do A viết, B hỏi lại A trước khi mô tả. Mã 3.2.}
+
+Hai phương án này giữ một mảng đếm chung và đồng bộ từng lần cộng. Cả hai thêm
+\texttt{parallel for schedule(static)} vào vòng lặp của V0, chỉ khác nhau ở cách bảo vệ phép cộng,
+như trong Mã~\ref{ma:v1v2}.
+
+\begin{lstlisting}[caption={V1 (atomic) và V2 (critical)}, label={ma:v1v2}]
+#pragma omp parallel for schedule(static)
+for (size_t i = 0; i < n; i++) {
+    int b = bin_of(x[i], bins);
+    #pragma omp atomic update                       /* V1 */
+    out[b]++;
+}
+#pragma omp parallel for schedule(static)
+for (size_t i = 0; i < n; i++) {
+    int b = bin_of(x[i], bins);
+    #pragma omp critical(hist_critical_update)      /* V2 */
+    out[b]++;
+}
+\end{lstlisting}
+
+V1 (atomic) biến ba bước đọc, cộng, ghi thành một thao tác không thể bị chen ngang. Hai luồng cộng vào
+hai ô ở hai dòng đệm khác nhau thì chạy song song được; chỉ khi trùng ô hoặc trùng dòng đệm mới phải
+chờ nhau.
+
+V2 (critical) chỉ cho một luồng vào vùng mã tại một thời điểm, bất kể bin nào. Hai luồng cộng vào hai ô
+khác hẳn nhau cũng phải xếp hàng. Phần tính số bin nằm ngoài vùng \texttt{critical} nên vẫn song song,
+nhưng phép cộng thì thành tuần tự và cộng thêm chi phí vào, ra khóa ở mỗi phần tử. Nhóm giữ V2 làm mốc
+cho thấy đồng bộ quá mức tốn kém đến đâu.
 
 
 \section{Mảng cục bộ: V3a và V3b}\label{muc:v3}
-\ghichu{Ba pha: khởi tạo, đếm, gộp. Mỗi luồng tự khởi tạo mảng của mình.
-Mã 3.3 rút gọn từ \texttt{hist\_local.c}.}
+
+V3a và V3b cài đặt thiết kế ở mục~\ref{muc:goptacvu}. Một vùng nhớ liên tục \texttt{local} chứa $T$
+mảng cục bộ, mảng của luồng \texttt{t} bắt đầu ở vị trí \texttt{t * stride}, với \texttt{stride} là
+khoảng cách giữa hai mảng, tính theo số ô đếm (mục~\ref{muc:chiasegia}). Mã~\ref{ma:v3b} là ba pha của V3b.
+
+\begin{lstlisting}[caption={Mảng cục bộ và gộp song song theo bin (rút gọn từ \texttt{hist\_local.c})}, label={ma:v3b}]
+#pragma omp parallel for schedule(static) num_threads(T) /* khởi tạo */
+for (int t = 0; t < T; t++)
+    memset(local + t * stride, 0, stride * sizeof *local);
+#pragma omp parallel num_threads(T)                      /* đếm */
+{
+    uint64_t *h = local + omp_get_thread_num() * stride;
+    #pragma omp for schedule(static)
+    for (size_t i = 0; i < n; i++) h[bin_of(x[i], bins)]++;
+}
+#pragma omp parallel for schedule(static) num_threads(T) /* gộp */
+for (int b = 0; b < bins; b++) {
+    uint64_t s = 0;
+    for (int t = 0; t < T; t++) s += local[t * stride + b];
+    out[b] = s;
+}
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Khởi tạo.} Mỗi luồng tự xóa mảng của mình. Việc xóa được chia đều, và mỗi mảng được
+        luồng sẽ dùng nó chạm vào đầu tiên.
+  \item \textbf{Đếm.} Con trỏ \texttt{h} là biến riêng của từng luồng và trỏ vào mảng của luồng đó, nên
+        \texttt{h[...]++} là phép cộng thường, không cần \texttt{atomic}.
+  \item \textbf{Gộp.} Vòng lặp ngoài chạy theo bin và được chia cho các luồng. Mỗi \texttt{out[b]} chỉ
+        được ghi một lần, bởi một luồng. Cuối vòng \texttt{omp for} ở pha đếm có rào chờ ngầm, nên khi bắt
+        đầu gộp thì mọi luồng đã đếm xong.
+\end{itemize}
+
+V3a dùng chung hai pha đầu, chỉ khác pha gộp: một luồng duyệt lần lượt từng mảng cục bộ và cộng vào
+\texttt{out}. Đặt vòng theo luồng ở ngoài, vòng theo bin ở trong giúp V3a đọc bộ nhớ theo thứ tự liên
+tục. Hai hàm gọi chung một hàm con cho pha khởi tạo và pha đếm, nên chênh lệch đo được giữa V3a và V3b
+phản ánh cách gộp.
 
 
 \section{Reduction của OpenMP: V4}\label{muc:v4}
-\ghichu{\texttt{reduction(+:out[:bins])}, vì sao cần cấp phát trên heap.
-$t_\text{merge} = 0$ vì thời gian gộp nằm trong $t_\text{compute}$. Mã 3.4.}
+
+V4 (reduction) dùng cùng ý tưởng mảng cục bộ, nhưng để OpenMP làm thay: mệnh đề \texttt{reduction} trên
+mảng yêu cầu OpenMP tạo cho mỗi luồng một bản riêng của \texttt{out}, rồi cộng các bản đó lại khi kết
+thúc vòng lặp. So với V0, Mã~\ref{ma:v4} chỉ thêm một chỉ thị.
+
+\begin{lstlisting}[caption={V4 dùng reduction mảng}, label={ma:v4}]
+memset(out, 0, bins * sizeof *out);
+#pragma omp parallel for schedule(static) reduction(+:out[:bins]) \
+        allocate(omp_large_cap_mem_alloc: out)
+for (size_t i = 0; i < n; i++)
+    out[bin_of(x[i], bins)]++;
+\end{lstlisting}
+
+Mệnh đề \texttt{allocate} là cần thiết khi $B$ lớn. Mặc định, GCC đặt bản riêng của mỗi luồng trên
+ngăn xếp (stack). Với $B = 1.048.576$, mỗi bản dài 8 MiB, bằng cả kích thước ngăn xếp mặc định, và
+chương trình bị dừng vì lỗi truy cập bộ nhớ. Nhóm thử \texttt{omp\_default\_mem\_alloc} thì GCC vẫn đặt
+bản riêng trên ngăn xếp; với \texttt{omp\_large\_cap\_mem\_alloc}, bản riêng được cấp phát trên vùng nhớ
+động (heap) và chương trình chạy đúng mà không phải tăng kích thước ngăn xếp.
+
+V4 ngắn gọn nhưng giấu đi các pha bên trong. OpenMP cấp phát, đếm và gộp trong cùng một chỉ thị, nên
+chương trình không đo riêng được từng pha: \texttt{t\_merge} của V4 luôn bằng 0 và thời gian gộp nằm
+trong \texttt{t\_compute}. Đây là lý do nhóm vẫn viết V3: V3 cho phép đo riêng từng pha và tự quyết định
+cách đặt các mảng trong bộ nhớ.
 
 
-\input{chuong/c3_v5_chia_khoi}
+\section{Chia khối hai lượt: V5}\label{muc:v5}
+
+V5 cài đặt cách dồn dữ liệu theo dải bin ở mục~\ref{muc:goptacvu}, nhắm vào trường hợp V3 và V4 chậm
+nhất: $B$ lớn đến mức $T$ mảng cục bộ không còn vừa bộ đệm (mục~\ref{muc:sobin}). Các bin được chia
+thành $K$ dải, mỗi dải $\mathit{BLK} = 2^s$ bin. Mặc định $s = 14$, tức mỗi dải 16.384 bin, chiếm
+128 KiB. Với $B = 1.048.576$ thì $K = 64$. Mã~\ref{ma:v5} là phần chính, gồm bốn bước trong cùng một
+vùng song song.
+
+\begin{lstlisting}[caption={V5 chia khối hai lượt (rút gọn từ \texttt{hist\_partition.c})}, label={ma:v5}]
+#pragma omp for schedule(static)                 /* 1. đếm theo dải */
+for (size_t i = 0; i < n; i++) c[bin_of(x[i], bins) >> s]++;
+#pragma omp single                                /* 2. quét tiền tố */
+scan(cnt, start);      /* c[k] = vị trí đầu tiên luồng ghi phần tử của dải k */
+#pragma omp for schedule(static)                 /* 3. dồn theo dải */
+for (size_t i = 0; i < n; i++) {
+    uint32_t b = bin_of(x[i], bins);
+    tmp[c[b >> s]++] = b;
+}
+#pragma omp for schedule(dynamic, 1)             /* 4. đếm từng dải */
+for (int k = 0; k < K; k++)
+    for (size_t j = start[k]; j < start[k + 1]; j++)
+        out[tmp[j]]++;
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Đếm theo dải.} Mỗi luồng đếm xem trong khối dữ liệu của mình có bao nhiêu phần tử thuộc
+        mỗi dải, ghi vào hàng \texttt{c} riêng của nó trong bảng \texttt{cnt} gồm $T \times K$ ô. Mỗi hàng
+        bắt đầu ở đầu một dòng đệm.
+  \item \textbf{Quét tiền tố.} Một luồng duyệt bảng \texttt{cnt} theo thứ tự (dải, luồng) và đổi mỗi ô
+        thành vị trí ghi đầu tiên. Bảng chỉ có $16 \times 64 = 1.024$ ô nên làm tuần tự là đủ nhanh;
+        quét song song sẽ tốn chi phí đồng bộ nhiều hơn chính phép tính.
+  \item \textbf{Dồn theo dải.} Mỗi luồng đọc lại khối của mình và chép số bin của từng phần tử vào đoạn
+        của dải tương ứng trong mảng tạm \texttt{tmp}. Các đoạn không chồng lên nhau nên không cần đồng
+        bộ. Bước 1 và bước 3 cùng dùng \texttt{schedule(static)} với cùng \texttt{n} trong cùng một vùng
+        song song, nên OpenMP bảo đảm mỗi luồng duyệt lại đúng các chỉ số đã đếm ở bước 1.
+  \item \textbf{Đếm từng dải.} Luồng nhận dải $k$ đếm đoạn của dải đó vào \texttt{out}. Chỉ một luồng
+        ghi vào 16.384 ô của dải, và 128 KiB này vừa bộ đệm L2.
+\end{itemize}
+
+Mảng tạm lưu số bin dạng \texttt{uint32\_t} chứ không lưu $x$, để bước 4 không phải tính lại
+\texttt{bin\_of}. Bộ nhớ thêm là $N \cdot 4$ byte, khoảng 381 MiB với $N = 10^8$. Thời gian của cả bốn
+bước được ghi vào \texttt{t\_compute}, \texttt{t\_merge} bằng 0.
+
+Khi $B \le 2^{16}$, V5 gọi thẳng V3b: $T$ mảng cục bộ lúc đó chỉ chiếm tối đa 8 MiB, vừa L3, nên lượt
+đọc thêm của V5 là phí. Ngưỡng $2^{16}$ và giá trị $s = 14$ được chọn từ số đo thử trên máy của B
+(Core i7-12700H), không phải máy đo chính. Mục~\ref{muc:chiakhoi} kiểm tra lại cả hai trên máy đo chính.
+Biến môi trường \texttt{HIST\_PART\_SHIFT} cho phép đặt $s$ từ 6 đến 24; khi có biến này V5 luôn đi
+theo đường chia khối, dùng cho thí nghiệm và kiểm thử.
+
+
 
 
 \section{Tránh chia sẻ giả}\label{muc:chiasegia}
-\ghichu{Đệm 64 byte, rồi vì sao thêm 256 byte. Chỉ nêu thiết kế, số liệu để ở mục~\ref{muc:khoangdem}.}
+
+Mỗi luồng có mảng riêng chưa có nghĩa là các luồng không cản trở nhau. Nếu $T$ mảng cục bộ nằm sát
+nhau và $B$ nhỏ, nhiều mảng sẽ rơi vào cùng một dòng đệm. Với $B = 4$, mỗi mảng dài $4 \times 8 = 32$
+byte, nên một dòng đệm 64 byte chứa trọn mảng của hai luồng kề nhau, và hai luồng đó gặp đúng hiện
+tượng chia sẻ giả ở mục~\ref{muc:truyenthong}. Điều này đúng với mọi số luồng $T$: luồng 0 và 1 chung
+một dòng, luồng 2 và 3 chung dòng kế tiếp, cứ thế tiếp tục.
+
+Cách xử lý là chừa khoảng đệm giữa các mảng. Hình~\ref{hinh:botri} so sánh ba cách đặt mảng với
+$B = 4$. Hình chỉ vẽ 4 luồng cho gọn; với $T = 16$ (số luồng dùng khi đo), cách bố trí lặp lại y hệt
+cho các luồng còn lại.
 
 \hinh{hinh_3_1.png}{Bố trí các mảng cục bộ trong bộ nhớ: căn 64 byte và khoảng trống 256 byte giữa hai mảng}{hinh:botri}
 
+\begin{itemize}
+  \item \textbf{Không đệm:} các mảng nằm sát nhau, dòng đệm 0 chứa mảng của cả luồng 0 và luồng 1.
+        Đây là bản đối chứng \texttt{hist\_local\_nopad}.
+  \item \textbf{Đệm đủ 64 byte:} độ dài mỗi mảng được làm tròn lên bội số của 8 bộ đếm, và vùng nhớ bắt
+        đầu ở địa chỉ chia hết cho 64. Không còn hai luồng nào ghi chung một dòng đệm.
+  \item \textbf{Đệm 64 byte và thêm 256 byte trống:} cách V3a và V3b đang dùng. Giữa hai mảng luôn có
+        ít nhất bốn dòng đệm không ai dùng đến.
+\end{itemize}
+
+Khoảng trống 256 byte được thêm sau khi đo, vì chỉ đệm đủ 64 byte thì V3 vẫn chậm bất thường ở
+$B = 16$. Số đo trước và sau khi sửa nằm ở mục~\ref{muc:khoangdem}. Khoảng cách giữa hai mảng được
+tính như sau:
+\begin{lstlisting}
+#define PER_LINE (64 / sizeof(uint64_t))     /* 8 ô đếm một dòng đệm */
+#define GAP      (256 / sizeof(uint64_t))    /* 32 ô trống */
+stride = (bins + PER_LINE - 1) / PER_LINE * PER_LINE + GAP;
+\end{lstlisting}
+Phần bộ nhớ tốn thêm rất nhỏ: với $T = 16$ là chưa đến 5 KiB, không phụ thuộc $B$.
+
 
 \section{Kiểm thử}\label{muc:kiemthu}
-\ghichu{So từng bin với V0 ở 1, 2, 4, 8 luồng; các ca biên; TSan; CI.
-Kết quả \texttt{make test}: 16 đạt, 0 lỗi.}
+
+Chương trình song song sai thường vẫn chạy xong và cho kết quả gần đúng, nên không thể chỉ nhìn kết
+quả mà tin. Histogram có một thuận lợi: kết quả là số nguyên và không phụ thuộc thứ tự cộng, vì vậy mọi
+phương án phải khớp V0 chính xác ở từng bin, không cần dung sai. Nhóm dùng điều này làm nguyên tắc kiểm
+thử chính. Bảng~\ref{bang:kiemthu} tóm tắt các nhóm ca kiểm thử.
 
 \begin{table}[htbp]
+  \centering
   \caption{Các ca kiểm thử và kết quả}\label{bang:kiemthu}
-  \chotrong{Bảng 3.2 — điền nội dung}
+  \begin{tabular}{L{3.2cm}L{9.2cm}L{1.4cm}}
+    \toprule
+    \textbf{Nhóm ca} & \textbf{Nội dung} & \textbf{Kết quả} \\
+    \midrule
+    Đáp án biết trước & 9 phần tử, 4 bin, có giá trị đúng biên 0,25; 0,5; 0,75. So với kết quả đếm tay & Đạt \\
+    Giá trị đặc biệt & NaN, $\pm$vô cùng, $\pm 10^{30}$, $-0$, $x$ sát 1, $x = 1$; $B$ từ 1 đến $2^{24}$ & Đạt \\
+    Kích thước biên & $n = 0$; $n = 12$ với $B$ từ 1 đến 17, gồm cả các giá trị không chia hết cho 8 & Đạt \\
+    Đối chiếu với V0 & $N = 10^6$, 6 phân phối, 6 giá trị $B$ từ 1 đến 1.048.576. So từng bin của V1, V2,
+                       V3a, V3b, V4, V5 và bản không đệm & Đạt \\
+    Đường chia khối của V5 & $B$ = 65; 1.000; 70.001; $2^{16}+1$; $2^{20}$ (dải cuối thiếu), $n$ = 0, 1, 5, 40,
+                       có NaN và vô cùng. Chạy thêm toàn bộ \texttt{test\_hist} với \texttt{HIST\_PART\_SHIFT=6}
+                       (dải 64 bin) để mọi ca có $B > 64$ ở trên đều đi qua đường chia khối & Đạt \\
+    Lỗi bộ nhớ & Chạy lại toàn bộ với AddressSanitizer và UndefinedBehaviorSanitizer (\texttt{make debug}) & Đạt \\
+    Tranh chấp dữ liệu & Chạy lại toàn bộ với ThreadSanitizer, biên dịch bằng Clang 18
+                         (\texttt{make tsan}, chạy trên CI) & Đạt \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
+Bốn chương trình kiểm thử (môi trường, đọc ghi dữ liệu, histogram, tích vô hướng) đều chạy với 1, 2, 4
+và 8 luồng, tổng cộng 16 lượt. Thêm 2 lượt chạy lại kiểm thử histogram với \texttt{HIST\_PART\_SHIFT=6}
+ở 1 và 4 luồng, thành 18 lượt. Lệnh \texttt{make test} cho kết quả 18 đạt, 0 lỗi; \texttt{make debug}
+cũng vậy.
+
+Mỗi khi có thay đổi được đề nghị gộp vào nhánh chính, hệ thống kiểm tra tự động (CI) trên GitHub Actions
+chạy lại \texttt{make test}, \texttt{make debug} và \texttt{make tsan}. Ngoài ra, chương trình đo cũng so
+kết quả với V0 ở mỗi lần đo và ghi vào cột \texttt{ok}. Mọi dòng số liệu dùng trong báo cáo đều có
+\texttt{ok = 1}, tức là những lần chạy được đo thời gian đều cho kết quả đúng.
