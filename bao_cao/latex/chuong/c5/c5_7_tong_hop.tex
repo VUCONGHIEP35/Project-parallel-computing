@@ -25,21 +25,15 @@ khuyến nghị chọn phương án histogram trên máy đo của nhóm.
   \end{tabular}
 \end{table}
 
-\textbf{Bổ sung.} Với N = $10^7$ và B = 1.048.576, V0 nhanh nhất (20,7~ms, so với 24,5~ms của atomic
-và 32,1~ms của V3b). Với N = $10^6$, atomic nhanh hơn V0 (2,8~ms so với 3,8~ms), nhưng cả hai chỉ mất
-vài mili giây. Vì vậy nhóm không xếp hạng hai phương án này mà chỉ kết luận rằng song song hóa không
+\textbf{Bổ sung:} Với B = 1.048.576 và N ≤ $10^7$, V0, atomic và V3b chỉ chênh nhau vài mili giây
+(N = $10^7$: 20,7; 24,5 và 32,1~ms), nên nhóm không xếp hạng mà chỉ kết luận rằng song song hóa không
 mang lại lợi ích đáng kể ở vùng này.
 
-Ở B = 65.536 với dữ liệu đều, V3b và V4 chênh nhau dưới 20\% ở cả hai lô (E2: 31,1 và 35,7~ms; E3:
-32,1 và 30,2~ms), nên nhóm coi là tương đương và bảng ghi cả hai. Riêng khi mọi phần tử rơi vào một
-bin, V3b nhanh hơn rõ (20,9 so với 35,0~ms, E3).
+Ở B = 65.536 với dữ liệu đều, V3b và V4 chênh nhau dưới 20\% ở cả hai lô E2 và E3, nên bảng ghi cả
+hai; riêng khi mọi phần tử rơi vào một bin, V3b nhanh hơn rõ (20,9 so với 35,0~ms, E3). Điểm giao giữa
+V4 và atomic nằm giữa B = 65.536 và B = 1.048.576; nhóm không đo các mức ở giữa nên chưa xác định được.
 
-Điểm giao giữa V4 và atomic nằm đâu đó giữa B = 65.536 và B = 1.048.576. Nhóm không có số đo ở giữa
-hai mức này nên không chỉ ra được ngưỡng chính xác.
-
-\textbf{Đối chiếu với mô hình chi phí ở mục~\ref{muc:chiphi}.} Mô hình dự đoán đúng hai xu hướng:
-chi phí của atomic tăng theo mức tranh chấp (E3: dữ liệu càng dồn vào ít bin, atomic càng chậm), và
-phương án mảng cục bộ bất lợi khi B lớn vì phải khởi tạo và gộp T·B bộ đếm (E2). Tuy nhiên E4 cho thấy
-nguyên nhân chính ở B lớn không nằm ở pha gộp: gộp song song chỉ mất 3,2~ms, trong khi pha đếm mất
-203--215~ms vì 128~MiB mảng cục bộ không vừa bộ nhớ đệm. Mô hình chỉ đếm số phép toán, không tính đến
-bộ nhớ đệm, nên dự đoán thấp chi phí pha đếm ở B lớn.
+\textbf{Đối chiếu với mô hình chi phí ở mục~\ref{muc:chiphi}:} Mô hình dự đoán đúng hai xu hướng:
+atomic chậm đi khi tranh chấp tăng (E3), và mảng cục bộ bất lợi khi B lớn (E2). Tuy nhiên E4 cho thấy
+ở B lớn, chi phí chính nằm ở pha đếm (203--215~ms, vì 128~MiB mảng cục bộ không vừa bộ nhớ đệm) chứ
+không ở pha gộp (3,2~ms); mô hình không tính bộ nhớ đệm nên dự đoán thấp chi phí này.

@@ -25,28 +25,32 @@ Các phép nhân hoàn toàn độc lập với nhau; ràng buộc duy nhất gi
 Vì phép cộng có tính giao hoán và kết hợp, các tích có thể được cộng theo thứ tự bất kỳ: cộng từng
 nhóm trước rồi cộng các nhóm lại. Đây là cơ sở cho bước gộp tác vụ. Với số thực trên máy tính, đổi
 thứ tự cộng làm kết quả lệch ở chữ số cuối. Để lệch này nhỏ, nhóm quyết định cộng dồn với độ chính
-xác cao hơn độ chính xác của dữ liệu vào: dữ liệu là \texttt{float}, tổng được cộng dồn bằng
-\texttt{double}.
+xác cao hơn độ chính xác của dữ liệu vào: dữ liệu là float, tổng được cộng dồn bằng
+double.
 
 
 \subsection{Truyền thông}\label{muc:dottruyenthong}
 
 Có ba loại truyền thông giữa các tác vụ:
 \begin{itemize}
-  \item Đọc. Tác vụ $i$ chỉ đọc $a[i]$ và $b[i]$, không đọc chung dữ liệu với tác vụ nào khác, nên
+  \item \textbf{Đọc:} Tác vụ $i$ chỉ đọc $a[i]$ và $b[i]$, không đọc chung dữ liệu với tác vụ nào khác, nên
         không cần đồng bộ. Mỗi phần tử của hai vector được đọc đúng một lần.
-  \item Cập nhật. Nếu mọi tác vụ cộng thẳng vào một biến $s$ chung, sẽ có N lần ghi vào cùng một ô
+  \item \textbf{Cập nhật:} Nếu mọi tác vụ cộng thẳng vào một biến $s$ chung, sẽ có N lần ghi vào cùng một ô
         nhớ. Để không mất lần cộng nào, các lần ghi phải được đồng bộ, tức tại mỗi thời điểm chỉ một
         tác vụ được ghi. Đây là mức tranh chấp cao nhất có thể: N tác vụ cùng giành một ô nhớ duy
         nhất.
-  \item Gộp. Để tránh N lần ghi chung, mỗi nhóm tác vụ cộng vào một tổng riêng, cuối cùng mới cộng
+  \item \textbf{Gộp:} Để tránh N lần ghi chung, mỗi nhóm tác vụ cộng vào một tổng riêng, cuối cùng mới cộng
         các tổng riêng thành $s$. Số lần ghi vào ô chung giảm từ N xuống bằng số nhóm.
 \end{itemize}
 
 Cách đặt các tổng riêng trong bộ nhớ cũng ảnh hưởng đến truyền thông. Các lõi trao đổi dữ liệu theo
 từng dòng đệm 64 byte. Nếu các tổng riêng nằm sát nhau trong một mảng chung và được ghi ở mỗi bước,
 nhiều luồng sẽ ghi vào cùng một dòng đệm dù mỗi luồng chỉ ghi ô của mình, nên dòng đệm bị chuyển qua
-lại giữa các lõi. Hiện tượng này gọi là chia sẻ giả (false sharing).
+lại giữa các lõi. Hiện tượng này gọi là chia sẻ giả (false sharing). Hình~\ref{hinh:dotchiasegia}
+so sánh hai cách đặt bốn tổng riêng: sát nhau trong một dòng đệm, và mỗi tổng riêng chiếm trọn một dòng.
+
+\hinh{hinh_2_5_b.png}{Hai cách đặt tổng riêng trong bộ nhớ: (a) sát nhau, gây chia sẻ giả; (b) mỗi
+tổng riêng một dòng đệm}{hinh:dotchiasegia}
 
 
 \subsection{Gộp tác vụ}\label{muc:dotgop}
@@ -59,9 +63,12 @@ mỗi luồng đọc một vùng nhớ liền nhau, dùng hết mọi phần t�
 cho bộ nạp trước của phần cứng. Với chia xen kẽ, mỗi dòng đệm chứa phần tử của nhiều luồng khác nhau,
 nên cùng một dòng bị nạp vào nhiều lõi, lãng phí băng thông bộ nhớ.
 
-Sau khi gộp, mỗi luồng tính tổng riêng trên khối của mình, rồi T tổng riêng được cộng lại. Pha gộp
-này chỉ có T phép cộng, rất nhỏ so với N, nên có thể do một luồng làm mà không đáng kể. Đây là thiết
-kế chính của nhóm.
+Sau khi gộp, mỗi luồng tính tổng riêng trên khối của mình, rồi T tổng riêng được cộng lại
+(Hình~\ref{hinh:dotgop}). Pha gộp này chỉ có T phép cộng, rất nhỏ so với N, nên có thể do một luồng
+làm mà không đáng kể. Đây là thiết kế chính của nhóm.
+
+\hinh{hinh_2_5_a.png}{Thiết kế chính cho tích vô hướng: chia N chỉ số thành T khối liên tục, mỗi luồng
+tính một tổng riêng, cuối cùng cộng các tổng riêng thành $s$}{hinh:dotgop}
 
 
 \subsection{Ánh xạ}\label{muc:dotanhxa}
@@ -95,7 +102,7 @@ kiểm chứng từng nhận định trong thiết kế:
 Từ phân tích trên, nhóm dự đoán:
 \begin{itemize}
   \item Với N lớn, phương án chính bị giới hạn bởi tốc độ đọc bộ nhớ chứ không phải tốc độ tính: mỗi
-        phần tử chỉ có một phép nhân và một phép cộng cho 8 byte đọc vào (hai số \texttt{float}), nên
+        phần tử chỉ có một phép nhân và một phép cộng cho 8 byte đọc vào (hai số float), nên
         tăng tốc sẽ dừng lại trước khi đạt bằng số luồng.
   \item Cập nhật trực tiếp có đồng bộ chậm hơn cả bản tuần tự, vì N lần ghi phải lần lượt đi qua một
         ô nhớ.

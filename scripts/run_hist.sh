@@ -1,3 +1,4 @@
+#PILOT=a  N_LIST="..."  T_LIST="..."  BINS_LIST="..."  RUNS=3  scripts/run_hist.sh E3
 #!/usr/bin/env bash
 # Chay mot thi nghiem histogram (KE_HOACH muc 4), ghi CSV tho.
 #

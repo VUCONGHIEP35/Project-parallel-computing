@@ -1,17 +1,16 @@
 % Mục 5.1 Tăng tốc theo số luồng (E1) — Người viết: C – Huy · 2 trang
 \section{Tăng tốc theo số luồng}\label{muc:tangtoc}
 
-\textbf{Câu hỏi.} Khi tăng số luồng từ 1 lên 22, mỗi phương án nhanh hơn bản tuần tự V0 bao nhiêu lần?
+\textbf{Mục tiêu:} Đánh giá mức tăng tốc của mỗi phương án so với bản tuần tự V0 khi số luồng tăng từ 1 lên 22.
 
-\textbf{Cách đo.} Cố định B = 256 bin, dữ liệu đều, \texttt{schedule(static)}. Thay đổi N = $10^6$,
+\textbf{Thiết lập thí nghiệm:} Cố định B = 256 bin, dữ liệu đều, lập lịch static. Thay đổi N = $10^6$,
 $10^7$, $10^8$ và số luồng T = 1, 2, 4, 6, 8, 12, 14, 16, 20, 22. Tăng tốc tính trên
-\texttt{t\_total}, so với V0 chạy một luồng cùng N. V0 mất 1,2~ms với N = $10^6$; 12,4~ms với
+t\_total, so với V0 chạy một luồng cùng N. V0 mất 1,2~ms với N = $10^6$; 12,4~ms với
 N = $10^7$ và 128,0~ms với N = $10^8$. Kết quả ở Hình~\ref{hinh:tangtoc}.
 
-E1 được đo ngày 01/12, trước khi nhóm thêm khoảng trống 256 byte giữa các mảng cục bộ của V3a và V3b
-(mục~\ref{muc:khoangdem}). Ở B = 256, N = $10^8$ và 16 luồng, lô E2 đo lại sau khi sửa cho thời gian
-chênh với E1 dưới 4\% (V3a: 15,1 so với 15,3~ms; V3b: 15,7 so với 16,2~ms), nên bản sửa không làm thay
-đổi kết luận của mục này.
+Với V3a và V3b, nhóm đã đo sau khi thêm khoảng trống 256 byte giữa các mảng cục bộ
+(mục~\ref{muc:khoangdem}): ở B = 256, N = $10^8$ và 16 luồng, V3a mất 15,1~ms và V3b mất 15,7~ms
+(E2), chênh dưới 4\% so với Hình~\ref{hinh:tangtoc}, nên kết luận của mục này không đổi.
 
 \hinh{hinh_5_1_report.png}{Tăng tốc so với V0 theo số luồng, dữ liệu đều, B = 256, ba giá trị N.
 Trục tung thang log. Điểm là trung vị 7 lần đo, thanh là khoảng tứ phân vị}{hinh:tangtoc}
@@ -20,7 +19,7 @@ Trục tung thang log. Điểm là trung vị 7 lần đo, thanh là khoảng t�
 mảng) đạt 8,9 lần (14,4~ms so với 128,0~ms của V0), V3a (mảng cục bộ, gộp tuần tự) 8,4 lần và V3b
 (mảng cục bộ, gộp song song) 7,9 lần. Ba số chênh nhau dưới 20\% nên nhóm coi là tương đương. Với
 B = 256, mảng cục bộ của mỗi luồng chỉ 2~KiB, nằm gọn trong bộ nhớ đệm L1, và pha gộp chỉ có
-16 × 256 phép cộng: \texttt{t\_merge} của V3b là 0,01~ms. Các luồng gần như không phải chờ nhau.
+16 × 256 phép cộng: t\_merge của V3b là 0,01~ms. Các luồng gần như không phải chờ nhau.
 
 \textbf{V1 (atomic) chậm hơn bản tuần tự.} Ngay với một luồng, V1 chỉ đạt 0,29 lần vì mỗi phần tử là
 một lệnh atomic. Sang hai luồng tụt còn 0,14 lần, và ở 16 luồng chỉ đạt 0,19 lần. 256 bộ đếm 8 byte
@@ -31,11 +30,11 @@ làm nhanh hơn.
 và 0,005 lần ở 22 luồng. Mọi lần cập nhật phải đi qua một khóa chung duy nhất, nên thêm luồng chỉ làm
 hàng chờ dài hơn.
 
-\textbf{Vì sao 16 luồng không nhanh 16 lần.} Hình~\ref{hinh:hieusuat} cho thấy hiệu suất
+\textbf{Các yếu tố giới hạn hiệu suất.} Hình~\ref{hinh:hieusuat} cho thấy hiệu suất
 (efficiency) của V4 ở 16 luồng là 8,9/16 ≈ 55\%. Nhóm xét ba nguyên nhân:
 \begin{itemize}
   \item CPU lai. 16 lõi của máy gồm 6 P-core, 8 E-core và 2 LP E-core, các loại lõi có tốc độ khác
-        nhau. Với \texttt{schedule(static)}, mỗi luồng nhận phần việc bằng nhau, nên luồng chạy trên
+        nhau. Với schedule(static), mỗi luồng nhận phần việc bằng nhau, nên luồng chạy trên
         lõi chậm quyết định thời gian của cả vùng song song. Nhóm cho rằng đây là nguyên nhân chính,
         nhưng chưa đo được riêng từng loại lõi vì WSL2 không cho chọn luồng chạy trên loại lõi nào
         (mục~\ref{muc:hanchedo}).
@@ -53,7 +52,7 @@ dữ liệu đều, B = 256}{hinh:hieusuat}
 lên 8,9 lần ở 16 luồng rồi còn 5,9 lần ở 20 luồng. Nhóm cho rằng dao động này đến từ việc hệ điều hành
 xếp luồng lên loại lõi nào ở mỗi lần chạy, nên không rút kết luận từ từng điểm riêng lẻ.
 
-\textbf{Vì sao 22 luồng chậm hẳn.} Ở N = $10^6$, cả ba phương án mảng cục bộ tụt từ khoảng 8 lần ở
+\textbf{Ảnh hưởng của việc dùng 22 luồng logic.} Ở N = $10^6$, cả ba phương án mảng cục bộ tụt từ khoảng 8 lần ở
 20 luồng xuống dưới 0,2 lần ở 22 luồng. Điều đo được là V4 ở 22 luồng chậm hơn ở 16 luồng một khoảng
 gần như cố định: 7,1~ms; 6,4~ms và 6,3~ms với N = $10^6$; $10^7$ và $10^8$. Khoản thêm này không phụ
 thuộc kích thước dữ liệu, nên nó làm hỏng hẳn trường hợp N = $10^6$ (V0 chỉ mất 1,2~ms) nhưng chỉ làm
@@ -62,6 +61,6 @@ thêm khoảng 4--5~ms (mục~\ref{muc:bangthong}). Nhóm cho rằng khi chươn
 Windows và WSL2 phải tranh CPU với chương trình; một luồng bị tạm dừng sẽ bắt cả vùng song song chờ ở
 rào chắn cuối. Đây là suy đoán, nhóm chưa đo trực tiếp.
 
-\textbf{Kết luận.} Trên máy đo, các phương án dùng mảng cục bộ đạt khoảng 8--9 lần ở 16 luồng và
+\textbf{Kết luận:} Trên máy đo, các phương án dùng mảng cục bộ đạt khoảng 8--9 lần ở 16 luồng và
 tương đương nhau; atomic và critical chậm hơn bản tuần tự ở mọi số luồng; dùng 22 luồng làm mỗi lần
 chạy mất thêm khoảng 6--7~ms, nên nên dừng ở 16 luồng.

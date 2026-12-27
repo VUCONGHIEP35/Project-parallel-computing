@@ -28,7 +28,7 @@ trên OpenMP, đo bảy thí nghiệm trên một máy. Các kết quả chính:
   \item Chỉ đo trên một máy, có CPU lai (P-core, E-core, LP E-core), chạy trong WSL2. WSL2 báo 11 lõi
         thay vì 16 và không cho chọn luồng chạy trên loại lõi nào, nên chưa tách được ảnh hưởng của
         từng loại lõi.
-  \item Chưa đo lập lịch \texttt{dynamic}: E7 mới chỉ có phần khoảng đệm.
+  \item Chưa đo lập lịch dynamic: E7 mới chỉ có phần khoảng đệm.
   \item Chưa đo B nằm giữa 65.536 và 1.048.576, nên chưa biết chính xác điểm giao giữa V4 và atomic;
         chưa đo dữ liệu lệch ở B = 1.048.576.
   \item Phần đọc file và đổi kiểu ảnh vẫn chạy tuần tự, chiếm 72\% thời gian của bản tuần tự với ảnh
@@ -45,6 +45,6 @@ trên OpenMP, đo bảy thí nghiệm trên một máy. Các kết quả chính:
         bảng chọn phương án ở mục~\ref{muc:tonghop}.
   \item Song song hóa đọc file và đổi kiểu ảnh để vượt giới hạn khoảng 1,4 lần theo định luật Amdahl
         ở ảnh lớn nhất.
-  \item Đo thêm lập lịch \texttt{dynamic}, các mức B trung gian, và trên Linux chạy trực tiếp, máy
+  \item Đo thêm lập lịch dynamic, các mức B trung gian, và trên Linux chạy trực tiếp, máy
         nhiều socket hoặc GPU.
 \end{itemize}
