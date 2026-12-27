@@ -22,17 +22,16 @@
 % ---------------- Bìa: không đánh số ----------------
 \input{phan_dau/trang_bia}
 
-% ---------------- Phần mở đầu: i, ii, iii ----------------
-\pagenumbering{roman}
+% ---------------- Phần mở đầu: đánh số 1, 2, 3 từ trang Tóm tắt ----------------
+\pagenumbering{arabic}
 \input{phan_dau/tom_tat}
 \tableofcontents
 \listoffigures
 \listoftables
 \input{phan_dau/ky_hieu}
 
-% ---------------- Nội dung chính: 1, 2, 3 ----------------
+% ---------------- Nội dung chính: số trang chạy tiếp từ phần mở đầu ----------------
 \clearpage
-\pagenumbering{arabic}
 \input{chuong/c1_gioi_thieu}     % A – Hiếu
 \input{chuong/c2_pcam}           % B – Hiệp (2.5: C – Huy)
 \input{chuong/c3_cai_dat}        % B – Hiệp

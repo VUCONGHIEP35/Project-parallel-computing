@@ -14,18 +14,23 @@ trong bài trước khi xuất hiện. Số kiểu Việt: 8,9 lần · 1.048.57
 
 Báo cáo nghiên cứu bài toán tính histogram song song cho dữ liệu lớn bằng OpenMP trên một máy Intel
 Core Ultra 7 155H (16 lõi, 22 luồng), chạy trong WSL2. Nhóm thiết kế theo phương pháp PCAM và cài đặt
-năm nhóm phương án: tuần tự (V0), atomic (V1), critical (V2), mảng đếm cục bộ của mỗi luồng với gộp
-tuần tự hoặc gộp song song (V3a, V3b), và reduction mảng của OpenMP (V4). Mỗi cấu hình được đo 7 lần,
-lấy trung vị.
+bảy nhóm phương án: tuần tự (V0), atomic (V1), critical (V2), mảng đếm cục bộ của mỗi luồng với gộp
+tuần tự hoặc gộp song song (V3a, V3b), reduction mảng của OpenMP (V4), chia khối hai lượt cho số bin rất
+lớn (V5), và đọc rồi đếm theo khối cho tệp lớn hơn bộ nhớ trống (V6, đo trên một máy khác). Mỗi cấu hình
+được đo 7 lần, lấy trung vị.
 
-Có ba kết quả chính. Thứ nhất, với $10^8$ phần tử, 256 bin và dữ liệu đều, V4 nhanh 8,9 lần so với
+Có bốn kết quả chính. Thứ nhất, với $10^8$ phần tử, 256 bin và dữ liệu đều, V4 nhanh 8,9 lần so với
 bản tuần tự ở 16 luồng, trong khi atomic chỉ đạt 0,19 lần và critical 0,006 lần. Thứ hai, số bin quyết
 định phương án nào chạy nhanh hơn: ở 1.048.576 bin, các mảng cục bộ chiếm 128~MiB, vượt xa bộ nhớ đệm
-L3 24~MiB, nên V4 chỉ còn 1,0 lần và atomic lại nhanh nhất, khoảng 1,8 lần. Thứ ba, tranh chấp phụ
+L3 24~MiB, nên V4 chỉ còn 1,0 lần. Với dữ liệu đều, V5 nhanh nhất ở mức này: 2,4 lần so với V0 và 1,4 lần so với
+atomic. Thứ ba, tranh chấp phụ
 thuộc mạnh vào dữ liệu: khi mọi phần tử rơi vào một bin, thời gian của atomic tăng từ 655~ms lên
-2.127~ms, còn V4 chỉ chậm thêm khoảng 5\% và V3b khoảng 35\%.
+2.127~ms, còn V4 chỉ chậm thêm khoảng 5\% và V3b khoảng 35\%. Thứ tư, V6 đếm một tệp 3,73~GiB với
+chưa đến 70~MiB bộ nhớ, nhưng tổng thời gian chỉ giảm khoảng 1,5 lần khi thêm luồng, vì bị giới hạn bởi
+tốc độ đọc ổ đĩa.
 
 Ở bài chung tích vô hướng, phương án reduction chỉ nhanh 5,3 lần ở 16 luồng vì bị giới hạn bởi tốc độ
-đọc bộ nhớ, khoảng 60~GB/s. Từ các kết quả này, nhóm khuyến nghị dùng V4 khi số bin còn vừa bộ nhớ đệm,
-dùng atomic khi số bin rất lớn, và không dùng hết 22 luồng logic trên máy đo.
+đọc bộ nhớ, khoảng 60~GB/s. Từ các kết quả này, nhóm khuyến nghị dùng V4 hoặc V3b khi số bin không quá
+262.144. Từ khoảng một triệu bin, nên dùng V5 nếu dữ liệu đều và V3b nếu dữ liệu lệch mạnh. Không nên dùng
+hết 22 luồng logic trên máy đo.
 

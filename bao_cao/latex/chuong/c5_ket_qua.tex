@@ -6,11 +6,32 @@
 % =====================================================================
 \chapter{KẾT QUẢ VÀ THẢO LUẬN}\label{chuong:ketqua}
 
-\ghichu{[Cả nhóm · khoảng 11 trang] Số đã chốt, trung vị 7 lần đo, 16 luồng. 5.1 lấy từ lô 01/12;
-5.2–5.6 lấy từ lô 03/12. Không vẽ số của hai lô trong cùng một hình.
-Dò số với \texttt{results/figures/so\_lieu\_hinh.csv}.
-Mỗi mục viết 5 bước: câu hỏi → cách đo → hình/bảng → nhận xét (số trước, nguyên nhân sau) → kết luận.
-Chênh nhau dưới khoảng 20\% thì viết “tương đương”, không xếp hạng.}
+% Quy ước khi viết: 5.1 lấy số từ lô 01/12; 5.2–5.6 từ lô 03/12. Không vẽ số của hai lô trong cùng một hình.
+% Dò số với results/figures/so_lieu_hinh.csv.
+% Mỗi mục viết 5 bước: câu hỏi → cách đo → hình/bảng → nhận xét (số trước, nguyên nhân sau) → kết luận.
+
+Chương này trình bày kết quả đo các phương án histogram V0 đến V6. Mỗi mục trả lời một câu hỏi, dựa trên
+một thí nghiệm đã nêu ở Bảng~\ref{bang:thinghiem}:
+\begin{itemize}
+  \item Mục~\ref{muc:tangtoc} đến~\ref{muc:phanphoi} so sánh các phương án V0–V4 khi thay đổi lần lượt
+        số luồng, số bin và phân phối dữ liệu.
+  \item Mục~\ref{muc:tungpha} và~\ref{muc:khoangdem} xem xét kỹ hơn các phương án mảng cục bộ: thời gian nằm ở pha
+        nào, và khoảng đệm giữa các mảng có cần thiết không.
+  \item Mục~\ref{muc:anh} áp dụng vào bài toán đếm histogram của ảnh.
+  \item Mục~\ref{muc:chiakhoi} và~\ref{muc:filelon} xét hai trường hợp lớn: số bin rất lớn (V5) và tệp lớn hơn
+        bộ nhớ trống (V6).
+  \item Mục~\ref{muc:tonghop} tổng hợp thành khuyến nghị chọn phương án.
+\end{itemize}
+
+Các quy ước sau dùng cho cả chương, trừ chỗ có ghi khác:
+\begin{itemize}
+  \item Mỗi thời gian là trung vị của 7 lần đo. Tăng tốc tính so với V0 chạy một luồng, theo công
+        thức~\eqref{ct:tangtoc}.
+  \item Các phương án song song chạy với 16 luồng, bằng số lõi của máy đo chính.
+  \item Hai kết quả chênh nhau dưới khoảng 20\% được coi là tương đương, vì máy đo có dao động
+        (mục~\ref{muc:hanchedo}).
+  \item Mục~\ref{muc:filelon} đo trên một máy khác, nên số liệu ở đó không so sánh được với các mục còn lại.
+\end{itemize}
 
 \input{chuong/c5/c5_1_tang_toc}
 \input{chuong/c5/c5_2_so_bin}

@@ -6,31 +6,39 @@
 
 \section{Kết quả đạt được}
 
-Nhóm đã thiết kế theo PCAM, cài đặt và kiểm thử sáu phương án histogram và bảy phương án tích vô hướng
-trên OpenMP, đo bảy thí nghiệm trên một máy. Các kết quả chính:
+Nhóm đã thiết kế theo PCAM, cài đặt và kiểm thử tám phương án histogram (V0–V6, trong đó V3 có hai bản) và
+bảy phương án tích vô hướng trên OpenMP, rồi thực hiện chín thí nghiệm E1–E9. Các kết quả chính:
 \begin{itemize}
   \item \textbf{Mảng cục bộ thắng đồng bộ trực tiếp.} Với N = $10^8$, B = 256, dữ liệu đều, V4 nhanh
         8,9 lần ở 16 luồng; V3a, V3b tương đương. Atomic chỉ đạt 0,19 lần và critical 0,006 lần, tức
         chậm hơn bản tuần tự.
   \item \textbf{Số bin quyết định phương án.} Ở B = 1.048.576 và N = $10^8$, các mảng cục bộ cần
-        128~MiB, không vừa bộ nhớ đệm, nên V4 chỉ còn 1,0 lần và atomic nhanh nhất, khoảng 1,8 lần.
+        128~MiB, không vừa bộ nhớ đệm, nên V4 chỉ còn 1,0 lần. Trong các phương án V0–V4, atomic nhanh nhất
+        với dữ liệu đều, khoảng 1,8 lần (E2). V5 được viết cho trường hợp này và nhanh hơn nữa: 2,4 lần so
+        với V0 và 1,4 lần so với atomic (E8). Khi dữ liệu lệch mạnh thì V5 mất lợi thế và V3b tốt hơn.
   \item \textbf{Dữ liệu quyết định mức tranh chấp.} Với B = 256, atomic chậm từ 655~ms (dữ liệu đều)
         lên 2.127~ms (một bin), nhưng chỉ mất 68~ms với dữ liệu đã sắp xếp; V4 chỉ chậm thêm khoảng
         5\% và V3b khoảng 35\%.
   \item \textbf{Tích vô hướng bị giới hạn bởi bộ nhớ.} D1 đạt 5,3 lần ở 16 luồng với khoảng
         60~GB/s; chia sẻ giả làm chậm gấp đôi (D3 so với D3b).
+  \item \textbf{Tệp lớn hơn bộ nhớ trống vẫn đếm được.} V6 đếm tệp 3,73~GiB với nhiều nhất 68,8~MiB bộ nhớ ở
+        16 luồng. So với chính nó chạy 1 luồng, phần đếm nhanh 14,7 lần nhưng tổng thời gian chỉ nhanh
+        1,46 lần, vì ổ đĩa là điểm nghẽn (E9).
 \end{itemize}
 
 
 \section{Hạn chế}
 
 \begin{itemize}
-  \item Chỉ đo trên một máy, có CPU lai (P-core, E-core, LP E-core), chạy trong WSL2. WSL2 báo 11 lõi
+  \item E1–E8 chỉ đo trên một máy, có CPU lai (P-core, E-core, LP E-core), chạy trong WSL2. WSL2 báo 11 lõi
         thay vì 16 và không cho chọn luồng chạy trên loại lõi nào, nên chưa tách được ảnh hưởng của
         từng loại lõi.
-  \item Chưa đo lập lịch \texttt{dynamic}: E7 mới chỉ có phần khoảng đệm.
-  \item Chưa đo B nằm giữa 65.536 và 1.048.576, nên chưa biết chính xác điểm giao giữa V4 và atomic;
-        chưa đo dữ liệu lệch ở B = 1.048.576.
+  \item Chưa so sánh lập lịch \texttt{static} với \texttt{dynamic} trên cùng một phương án: E7 mới chỉ có phần
+        khoảng đệm.
+  \item Chưa đo B nằm giữa 262.144 và 1.048.576, nên chưa biết chính xác từ mức B nào thì V5 và atomic
+        vượt V4.
+  \item E9 đo trên một máy khác, với một phân phối và một ổ đĩa. Tệp thử lớn hơn bộ nhớ còn trống nhưng vẫn
+        nhỏ hơn tổng RAM của máy đó.
   \item Phần đọc file và đổi kiểu ảnh vẫn chạy tuần tự, chiếm 72\% thời gian của bản tuần tự với ảnh
         lớn nhất (16.384 × 16.384 điểm ảnh) trong bài histogram ảnh.
   \item Nguyên nhân 22 luồng chậm hẳn mới là suy đoán; chưa đo băng thông tối đa của máy bằng công cụ
@@ -41,10 +49,12 @@ trên OpenMP, đo bảy thí nghiệm trên một máy. Các kết quả chính:
 \section{Hướng phát triển}
 
 \begin{itemize}
-  \item Cài đặt một phương án tự chọn giữa V1, V3b và V4 theo B, N và ước lượng phân phối, dựa trên
+  \item Cài đặt một phương án tự chọn giữa V3b, V4 và V5 theo B, N và ước lượng phân phối, dựa trên
         bảng chọn phương án ở mục~\ref{muc:tonghop}.
   \item Song song hóa đọc file và đổi kiểu ảnh để vượt giới hạn khoảng 1,4 lần theo định luật Amdahl
         ở ảnh lớn nhất.
-  \item Đo thêm lập lịch \texttt{dynamic}, các mức B trung gian, và trên Linux chạy trực tiếp, máy
-        nhiều socket hoặc GPU.
+  \item Cải tiến V5 cho dữ liệu lệch, khi phần lớn phần tử dồn vào một khối và một luồng phải làm gần hết
+        việc.
+  \item So sánh thêm lập lịch \texttt{dynamic}, đo các mức B giữa 262.144 và 1.048.576 và tệp lớn hơn tổng
+        RAM; đo trên Linux chạy trực tiếp, máy nhiều socket hoặc GPU.
 \end{itemize}

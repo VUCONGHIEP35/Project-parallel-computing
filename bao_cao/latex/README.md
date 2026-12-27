@@ -61,7 +61,7 @@ Không chỉnh định dạng tay trong file chương.
 | Chú thích | 12 pt, nghiêng. Hình chú thích ở dưới, bảng chú thích ở trên. Đánh số theo chương |
 | Bảng | 12 pt, giãn dòng 1,0 (tự áp dụng) |
 | Mã nguồn | Consolas 10,5 trên nền xám nhạt, chú thích "Mã 3.1" |
-| Số trang | Giữa, cuối trang. Bìa không đánh số, phần mở đầu i, ii, iii, từ Chương 1 đánh 1, 2, 3 |
+| Số trang | Giữa, cuối trang. Bìa không đánh số, từ trang Tóm tắt đánh 1, 2, 3 liên tục đến hết |
 
 ## Mẫu dùng nhanh
 

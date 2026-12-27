@@ -30,8 +30,9 @@ cách giải thích phù hợp với số liệu chứ chưa phải điều đã
 
 \textbf{Dữ liệu ít hơn thì mảng cục bộ thua sớm hơn.} Vẫn ở $B = 1.048.576$ nhưng với $N = 10^7$, V0
 nhanh nhất với 20,7~ms; V1 mất 24,5~ms, V3b 32,1~ms, V4 33,6~ms và V3a 42,6~ms. Với $N = 10^6$, V1 mất
-2,8~ms, V0 mất 3,8~ms, còn V3b mất đến 12,0~ms. Ở hai mức này $T \cdot B = 1{,}7 \cdot 10^7$ lớn hơn
-$N$, nên riêng việc xóa và cộng các mảng đã nhiều hơn việc đếm, đúng như dự đoán 4.
+2,8~ms, V0 mất 3,8~ms, còn V3b mất đến 12,0~ms. Số ô của các mảng cục bộ không phụ thuộc $N$: với
+$T = 16$, cả hai trường hợp đều có $T \cdot B \approx 1{,}7 \cdot 10^7$ ô, gấp khoảng 1,7 lần $N = 10^7$ và
+17 lần $N = 10^6$. Vì vậy số ô phải xóa và gộp đã nhiều hơn số phần tử phải đếm, đúng như dự đoán 4.
 
 \textbf{Giới hạn của kết quả.} Với $N = 10^8$, điểm mà V1 vượt lên nằm giữa 65.536 và 1.048.576 bin.
 Nhóm không đo ở giữa trong E2 nên không đưa ra con số cụ thể hơn. Nhóm cũng chỉ đo dữ liệu đều ở các

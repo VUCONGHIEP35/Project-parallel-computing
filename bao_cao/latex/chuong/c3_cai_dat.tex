@@ -276,17 +276,18 @@ tượng chia sẻ giả ở mục~\ref{muc:truyenthong}. Điều này đúng v�
 một dòng, luồng 2 và 3 chung dòng kế tiếp, cứ thế tiếp tục.
 
 Cách xử lý là chừa khoảng đệm giữa các mảng. Hình~\ref{hinh:botri} so sánh ba cách đặt mảng với
-$B = 4$. Hình chỉ vẽ 4 luồng cho gọn; với $T = 16$ (số luồng dùng khi đo), cách bố trí lặp lại y hệt
-cho các luồng còn lại.
+$B = 4$. Mỗi khung màu là mảng cục bộ của một luồng, gồm 4 ô; ô ghi số $b$ là bộ đếm 8 byte của bin $b$.
+Tám ô liền nhau là một dòng đệm 64 byte. Hình chỉ vẽ vài luồng đầu cho gọn; với $T = 16$ (số luồng dùng
+khi đo), cách bố trí lặp lại y hệt cho các luồng còn lại.
 
-\hinh{hinh_3_1.png}{Bố trí các mảng cục bộ trong bộ nhớ: căn 64 byte và khoảng trống 256 byte giữa hai mảng}{hinh:botri}
+\hinh{hinh_3_1.png}{Ba cách đặt mảng cục bộ của các luồng trong bộ nhớ, ví dụ với B = 4}{hinh:botri}
 
 \begin{itemize}
-  \item \textbf{Không đệm:} các mảng nằm sát nhau, dòng đệm 0 chứa mảng của cả luồng 0 và luồng 1.
+  \item \textbf{(a) Không đệm:} các mảng nằm sát nhau, dòng đệm 0 chứa mảng của cả luồng 0 và luồng 1.
         Đây là bản đối chứng \texttt{hist\_local\_nopad}.
-  \item \textbf{Đệm đủ 64 byte:} độ dài mỗi mảng được làm tròn lên bội số của 8 bộ đếm, và vùng nhớ bắt
+  \item \textbf{(b) Đệm đủ 64 byte:} độ dài mỗi mảng được làm tròn lên bội số của 8 bộ đếm, và vùng nhớ bắt
         đầu ở địa chỉ chia hết cho 64. Không còn hai luồng nào ghi chung một dòng đệm.
-  \item \textbf{Đệm 64 byte và thêm 256 byte trống:} cách V3a và V3b đang dùng. Giữa hai mảng luôn có
+  \item \textbf{(c) Đệm đủ 64 byte và trống thêm 256 byte:} cách V3a và V3b đang dùng. Giữa hai mảng luôn có
         ít nhất bốn dòng đệm không ai dùng đến.
 \end{itemize}
 

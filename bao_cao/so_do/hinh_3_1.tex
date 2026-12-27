@@ -1,0 +1,78 @@
+% Nguồn của hinh_3_1.png (mục 3.8, bố trí các mảng cục bộ). Vẽ lại, chạy trong thư mục bao_cao/so_do:
+%   xelatex hinh_3_1.tex
+%   pdftoppm -png -r 400 -singlefile hinh_3_1.pdf hinh_3_1
+\documentclass[border=2pt]{standalone}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\usepackage{tikz}
+\usetikzlibrary{patterns,decorations.pathreplacing}
+\definecolor{l0}{HTML}{1F5FA8}\definecolor{l1}{HTML}{B87800}
+\definecolor{l2}{HTML}{2E7D32}\definecolor{l3}{HTML}{6A3D9A}
+\definecolor{xam}{HTML}{595959}\definecolor{vien}{HTML}{A6A6A6}
+\def\w{0.3125}  % bề rộng một ô 8 byte (cm): 48 ô = 15 cm
+\def\h{0.62}    % chiều cao một hàng (cm)
+\newcommand{\co}{\fontsize{10}{12}\selectfont}
+\newcommand{\conho}{\fontsize{9}{11}\selectfont}
+
+% \mang{luồng}{ô bắt đầu}: mảng cục bộ 4 bin của một luồng
+\newcommand{\mang}[2]{%
+  \fill[l#1!16] (#2*\w,0) rectangle ++(4*\w,\h);
+  \foreach \b in {0,...,3} {
+    \draw[l#1!70,line width=.4pt] ({(#2+\b)*\w},0) rectangle ++(\w,\h);
+    \node[l#1,font=\conho] at ({(#2+\b+.5)*\w},\h/2) {\b};}
+  \draw[l#1,line width=1.1pt] (#2*\w,0) rectangle ++(4*\w,\h);
+  \node[l#1,font=\conho\bfseries,anchor=south,inner sep=2pt] at ({(#2+2)*\w},\h) {luồng #1};}
+% \dem{ô bắt đầu}{số ô}: phần đệm làm tròn lên 64 byte
+\newcommand{\dem}[2]{\foreach \k in {1,...,#2}
+  {\filldraw[fill=black!11,draw=vien,line width=.3pt] ({(#1+\k-1)*\w},0) rectangle ++(\w,\h);}}
+% \trong{ô bắt đầu}{số ô}: khoảng trống 256 byte
+\newcommand{\trong}[2]{%
+  \fill[pattern=north east lines,pattern color=black!28] (#1*\w,0) rectangle ++(#2*\w,\h);}
+% Khung 6 dòng đệm và vạch ranh giới giữa các dòng
+\newcommand{\khung}{%
+  \draw[xam,line width=.7pt] (0,0) rectangle (48*\w,\h);
+  \foreach \d in {1,...,5} \draw[xam,line width=.7pt] (8*\d*\w,-.13) -- ++(0,\h+.26);}
+\newcommand{\tieude}[2]{\node[anchor=south west,inner sep=0pt,font=\co] at (0,\h+.52) {\textbf{#1} #2};}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % Thước dòng đệm
+  \begin{scope}[yshift=1.95cm]
+    \foreach \d in {0,...,5} {
+      \draw[xam,<->,>=stealth,line width=.5pt] (8*\d*\w+.04,0) -- (8*\d*\w+8*\w-.04,0);
+      \node[xam,font=\conho,anchor=south,inner sep=2pt] at (8*\d*\w+4*\w,0) {dòng đệm \d};}
+  \end{scope}
+  \begin{scope}
+    \khung \mang{0}{0}\mang{1}{4}\mang{2}{8}\mang{3}{12}
+    \tieude{(a) Không đệm:}{hai luồng ghi chung một dòng đệm, gây chia sẻ giả}
+  \end{scope}
+  \begin{scope}[yshift=-2.05cm]
+    \dem{4}{4}\dem{12}{4}\dem{20}{4}\dem{28}{4}
+    \khung \mang{0}{0}\mang{1}{8}\mang{2}{16}\mang{3}{24}
+    \tieude{(b) Đệm đủ 64 byte:}{mỗi luồng một dòng đệm riêng, nhưng các dòng nằm sát nhau}
+  \end{scope}
+  \begin{scope}[yshift=-4.1cm]
+    \dem{4}{4}\dem{44}{4}\trong{8}{32}
+    \khung
+    \node[xam,font=\conho,fill=white,inner sep=2pt] at (24*\w,\h/2) {trống 256 byte (4 dòng đệm)};
+    \mang{0}{0}\mang{1}{40}
+    \tieude{(c) Đệm đủ 64 byte và trống thêm 256 byte:}{cách V3a, V3b đang dùng}
+  \end{scope}
+  % Chú giải
+  \begin{scope}[yshift=-5.35cm]
+    \foreach \b in {0,...,3} {
+      \filldraw[fill=l0!16,draw=l0!70,line width=.4pt] (\b*\w,0) rectangle ++(\w,.45);
+      \node[l0,font=\conho] at (\b*\w+.5*\w,.225) {\b};}
+    \draw[l0,line width=1.1pt] (0,0) rectangle (4*\w,.45);
+    \node[anchor=west,font=\conho] at (4*\w+.05,.225)
+      {mảng cục bộ của một luồng: 4 ô, ô ghi số $b$ là bộ đếm 8 byte của bin $b$};
+  \end{scope}
+  \begin{scope}[yshift=-6.0cm]
+    \foreach \b in {0,...,3} \filldraw[fill=black!11,draw=vien,line width=.3pt] (\b*\w,0) rectangle ++(\w,.45);
+    \node[anchor=west,font=\conho] at (4*\w+.05,.225) {ô đệm cho đủ 64 byte, không dùng};
+    \fill[pattern=north east lines,pattern color=black!28] (7.4,0) rectangle ++(4*\w,.45);
+    \draw[vien,line width=.3pt] (7.4,0) rectangle ++(4*\w,.45);
+    \node[anchor=west,font=\conho] at (7.4+4*\w+.05,.225) {khoảng trống, không dùng};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
