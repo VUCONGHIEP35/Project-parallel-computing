@@ -1,16 +1,32 @@
 % =====================================================================
-%  TÓM TẮT — Người viết: C – Huy · khoảng 0,5 trang · VIẾT SAU CÙNG
+%  LỜI CẢM ƠN và LỜI MỞ ĐẦU — Người viết: C – Huy
+%  (File vẫn tên tom_tat.tex vì main.tex đã \input sẵn tên này;
+%   trước đây phần này là TÓM TẮT.)
 % =====================================================================
-\chapter*{TÓM TẮT}
 
+% ---------------------------------------------------------------------
+\chapter*{LỜI CẢM ƠN}
 
-\ghichu{Ghi chú cho cả nhóm (mọi đoạn chữ nghiêng xám như thế này là lệnh \texttt{\textbackslash ghichu};
-trước khi nộp đặt \texttt{\textbackslash hienghichufalse} trong \texttt{main.tex} là ẩn hết).
-Mỗi mục kết quả viết 5 bước: câu hỏi → cách đo → hình/bảng → nhận xét (số trước, nguyên nhân sau)
-→ kết luận một câu. Hình chú thích ở dưới, bảng chú thích ở trên; mỗi hình/bảng phải được nhắc
-trong bài trước khi xuất hiện. Số kiểu Việt: 8,9 lần · 1.048.576 bin · 17,2~ms.}
+Nhóm xin cảm ơn \giangvien, giảng viên học phần Tính toán song song
+(MI4364). Qua các buổi học, thầy đã truyền đạt cho nhóm những kiến thức nền tảng về lập trình
+song song trên bộ nhớ chia sẻ, về OpenMP và về phương pháp thiết kế PCAM. Những kiến thức đó giúp nhóm
+biết cách phân tích một bài toán, chia nhỏ công việc cho nhiều luồng, nhận ra chỗ các luồng tranh chấp
+nhau và đánh giá kết quả đo một cách có hệ thống, thay vì chỉ viết mã cho chạy được.
 
-% --- Viết tóm tắt ở dưới dòng này ---
+Do thời gian và kiến thức còn hạn chế, báo cáo khó tránh khỏi những thiếu sót. Nhóm rất mong nhận được
+những ý kiến đóng góp của giảng viên để báo cáo được hoàn thiện hơn, đồng thời giúp nhóm rút kinh
+nghiệm cho các học phần sau.
+
+Nhóm xin chân thành cảm ơn!
+
+% ---------------------------------------------------------------------
+\chapter*{LỜI MỞ ĐẦU}
+
+Histogram là phép thống kê cơ bản, đếm số phần tử rơi vào từng khoảng giá trị, và được dùng nhiều trong
+xử lý ảnh và phân tích dữ liệu. Khi dữ liệu có hàng trăm triệu phần tử, tính tuần tự mất nhiều thời
+gian; nhưng khi song song hóa, nhiều luồng cùng cộng vào một bin sẽ tranh chấp nhau, và nếu xử lý không
+khéo thì bản song song còn chậm hơn bản tuần tự. Vì vậy nhóm chọn đề tài này để tìm hiểu cách song song
+hóa histogram sao cho thật sự nhanh hơn.
 
 Báo cáo nghiên cứu bài toán tính histogram song song cho dữ liệu lớn bằng OpenMP trên một máy Intel
 Core Ultra 7 155H (16 lõi, 22 luồng), chạy trong WSL2. Nhóm thiết kế theo phương pháp PCAM và cài đặt
@@ -19,18 +35,16 @@ tuần tự hoặc gộp song song (V3a, V3b), reduction mảng của OpenMP (V4
 lớn (V5), và đọc rồi đếm theo khối cho tệp lớn hơn bộ nhớ trống (V6, đo trên một máy khác). Mỗi cấu hình
 được đo 7 lần, lấy trung vị.
 
-Có bốn kết quả chính. Thứ nhất, với $10^8$ phần tử, 256 bin và dữ liệu đều, V4 nhanh 8,9 lần so với
-bản tuần tự ở 16 luồng, trong khi atomic chỉ đạt 0,19 lần và critical 0,006 lần. Thứ hai, số bin quyết
-định phương án nào chạy nhanh hơn: ở 1.048.576 bin, các mảng cục bộ chiếm 128~MiB, vượt xa bộ nhớ đệm
-L3 24~MiB, nên V4 chỉ còn 1,0 lần. Với dữ liệu đều, V5 nhanh nhất ở mức này: 2,4 lần so với V0 và 1,4 lần so với
-atomic. Thứ ba, tranh chấp phụ
-thuộc mạnh vào dữ liệu: khi mọi phần tử rơi vào một bin, thời gian của atomic tăng từ 655~ms lên
-2.127~ms, còn V4 chỉ chậm thêm khoảng 5\% và V3b khoảng 35\%. Thứ tư, V6 đếm một tệp 3,73~GiB với
-chưa đến 70~MiB bộ nhớ, nhưng tổng thời gian chỉ giảm khoảng 1,5 lần khi thêm luồng, vì bị giới hạn bởi
-tốc độ đọc ổ đĩa.
+Kết quả đo cho thấy bốn điểm chính. Thứ nhất, khi số bin nhỏ, các phương án dùng mảng đếm cục bộ, nhất
+là reduction mảng của OpenMP, cho tăng tốc tốt nhất, còn atomic và critical lại chậm hơn cả bản tuần
+tự. Thứ hai, số bin quyết định phương án nào chạy nhanh hơn: khi số bin rất lớn, các mảng cục bộ không
+còn vừa bộ nhớ đệm nên mất lợi thế; khi đó chia khối hai lượt (V5) nhanh nhất với dữ liệu đều. Thứ ba, phân phối dữ liệu ảnh hưởng
+mạnh đến tranh chấp: khi dữ liệu dồn vào ít bin, atomic chậm đi rõ rệt, còn các phương án dùng mảng cục
+bộ bị ảnh hưởng ít hơn nhiều. Thứ tư, đọc và đếm theo khối (V6) đếm được tệp lớn hơn bộ nhớ trống với
+rất ít bộ nhớ, nhưng tổng thời gian bị giới hạn bởi tốc độ đọc ổ đĩa nên thêm luồng không giảm được nhiều.
 
-Ở bài chung tích vô hướng, phương án reduction chỉ nhanh 5,3 lần ở 16 luồng vì bị giới hạn bởi tốc độ
-đọc bộ nhớ, khoảng 60~GB/s. Từ các kết quả này, nhóm khuyến nghị dùng V4 hoặc V3b khi số bin không quá
-262.144. Từ khoảng một triệu bin, nên dùng V5 nếu dữ liệu đều và V3b nếu dữ liệu lệch mạnh. Không nên dùng
-hết 22 luồng logic trên máy đo.
-
+Đối với bài chung tích vô hướng, tăng tốc bị giới hạn bởi băng thông bộ nhớ: từ một số luồng nhất định
+trở đi, thời gian chạy gần như không giảm thêm. Từ các kết quả trên, nhóm đề xuất chọn phương án theo số
+bin và phân phối dữ liệu: dùng reduction mảng hoặc mảng cục bộ khi số bin chưa quá lớn; khi số bin rất
+lớn, dùng V5 nếu dữ liệu đều và mảng cục bộ gộp song song (V3b) nếu dữ liệu lệch mạnh; không sử dụng
+toàn bộ số luồng logic của máy.

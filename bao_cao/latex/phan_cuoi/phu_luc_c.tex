@@ -1,9 +1,11 @@
 % Phụ lục C. Hướng dẫn chạy lại — Người viết: C – Huy
+% \clearpage: đặt hết các bảng của Phụ lục B trước, để chúng không trôi xuống sau tiêu đề Phụ lục C.
+\clearpage
 \phuluc{C}{Hướng dẫn chạy lại}
 
-Mã nguồn nằm trên kho GitHub của nhóm (địa chỉ ở lệnh \texttt{git clone} bên dưới), tag
-\texttt{v1.0}. Môi trường: Windows 10/11 với WSL2 Ubuntu 24.04, GCC 13 trở lên có OpenMP, GNU Make,
-Python 3.8 trở lên. Cách cài đặt xem \texttt{README.md}.
+Mã nguồn nằm trên kho GitHub của nhóm (địa chỉ ở lệnh git clone bên dưới), tag
+v1.0. Môi trường: Windows 10/11 với WSL2 Ubuntu 24.04, GCC 13 trở lên có OpenMP, GNU Make,
+Python 3.8 trở lên. Cách cài đặt xem README.md.
 
 \textbf{Lấy mã và build.}
 \begin{lstlisting}[language=bash]
@@ -22,7 +24,7 @@ make tsan       # chay test voi ThreadSanitizer (can clang va Archer)
 \end{lstlisting}
 
 \textbf{Đo.} Cắm sạc, chọn chế độ Best performance, đóng các chương trình khác. Lô chính của nhóm đặt
-\texttt{P=16} vì WSL2 chỉ báo 11 lõi.
+P=16 vì WSL2 chỉ báo 11 lõi.
 \begin{lstlisting}[language=bash]
 P=16 scripts/run_all.sh            # E1-E5, E7 va E6 -> results/raw/
 P=16 scripts/run_hist.sh E2        # chi chay mot thi nghiem histogram
@@ -30,7 +32,7 @@ P=16 scripts/run_dot.sh            # chi chay E6 (tich vo huong)
 \end{lstlisting}
 
 \textbf{Tổng hợp và vẽ hình.} Tên file số liệu dùng cho từng hình được ghi sẵn trong
-\texttt{analysis/plot.py}; nếu đo lại thì sửa ở đó.
+analysis/plot.py; nếu đo lại thì sửa ở đó.
 \begin{lstlisting}[language=bash]
 python3 analysis/summarize.py results/raw/E6_*.csv  # bang trung vi
 python3 analysis/plot.py      # 9 hinh -> results/figures/

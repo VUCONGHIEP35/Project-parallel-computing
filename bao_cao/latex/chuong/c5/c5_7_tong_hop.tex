@@ -27,27 +27,27 @@ khuyến nghị chọn phương án histogram.
   \end{tabular}
 \end{table}
 
-\textbf{V3b và V4 với số bin vừa và nhỏ.} Ở B = 65.536 với dữ liệu đều, V3b và V4 chênh nhau dưới 20\% ở cả
+\textbf{V3b và V4 với số bin vừa và nhỏ:} Ở B = 65.536 với dữ liệu đều, V3b và V4 chênh nhau dưới 20\% ở cả
 ba thí nghiệm (E2: 31,1 và 35,7~ms; E3: 32,1 và 30,2~ms; E8: 31,6 và 27,2~ms), nên nhóm coi là tương đương và
 bảng ghi cả hai. Có vài cấu hình lẻ chênh nhau nhiều hơn, chẳng hạn khi mọi phần tử rơi vào một bin ở E3, V3b
 nhanh hơn rõ (20,9 so với 35,0~ms).
 
-\textbf{Điểm đảo hạng.} Với dữ liệu đều và N = $10^8$, V4 còn nhanh hơn atomic 2,6 lần ở B = 262.144 (54,8 so
+\textbf{Điểm đảo hạng:} Với dữ liệu đều và N = $10^8$, V4 còn nhanh hơn atomic 2,6 lần ở B = 262.144 (54,8 so
 với 142,5~ms) nhưng đã chậm hơn ở B = 1.048.576 (234,6 so với 139,8~ms). V5 cũng bắt đầu vượt V3b và V4 trong
 khoảng này. Nhóm không có số đo giữa hai mức B đó nên không chỉ ra được ngưỡng chính xác.
 
-\textbf{Khi số bin lớn, phải xét cả phân phối lẫn N.} Trong các phương án V0–V4, atomic nhanh nhất ở
+\textbf{Khi số bin lớn, phải xét cả phân phối lẫn N:} Trong các phương án V0–V4, atomic nhanh nhất ở
 B = 1.048.576 với N = $10^8$ và dữ liệu đều, nhưng V5 nhanh hơn nó 1,4 lần. Atomic cũng không an toàn khi dữ
 liệu lệch: với Zipf 1,5 nó mất 1.458~ms, chậm hơn cả V0. Ranh giới giữa V5 và V3b thì thay đổi theo N. Với
 Zipf 1,1 và B = 1.048.576, hai phương án tương đương ở N = $10^8$ (133,7 và 121,6~ms), còn ở N = $10^7$ thì
 V5 nhanh hơn (12,2 so với 22,7~ms).
 
-\textbf{Khi dữ liệu ít.} Xét B = 1.048.576 và dữ liệu đều. Với N = $10^7$, V3b và V4 không nhanh hơn V0 ở cả E2
+\textbf{Khi dữ liệu ít:} Xét B = 1.048.576 và dữ liệu đều. Với N = $10^7$, V3b và V4 không nhanh hơn V0 ở cả E2
 lẫn E8. V1 chậm hơn V0 ở E2 (24,5 so với 20,7~ms) nhưng nhanh hơn ở E8 (21,0 so với 29,3~ms), nên nhóm không
 xếp hạng hai phương án này. Chỉ V5 nhanh hơn rõ rệt: 8,4~ms ở E8. Với N = $10^6$, V1 mất 2,8~ms và V0 mất
 3,8~ms (E2); mức chênh chỉ một mili giây nên song song hóa không mang lại lợi ích đáng kể.
 
-\textbf{Đối chiếu với ước lượng thời gian ở mục~\ref{muc:chiphi}.} Các công thức cho đúng hai xu hướng:
+\textbf{Đối chiếu với ước lượng thời gian ở mục~\ref{muc:chiphi}:} Các công thức cho đúng hai xu hướng:
 chi phí của atomic tăng theo mức tranh chấp (E3: dữ liệu càng dồn vào ít bin, atomic càng chậm), và
 phương án mảng cục bộ bất lợi khi B lớn vì phải khởi tạo và gộp T·B bộ đếm (E2). Tuy nhiên E4 cho thấy
 nguyên nhân chính ở B lớn không nằm ở pha gộp: gộp song song chỉ mất 3,2~ms, trong khi pha đếm mất

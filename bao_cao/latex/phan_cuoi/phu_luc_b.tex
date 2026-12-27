@@ -2,7 +2,7 @@
 % Nguồn: docs/ai_log/hieu.md (chép nguyên văn), docs/ai_log/hiep.md (tóm tắt)
 \phuluc{B}{Sử dụng AI}
 
-Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_log/} của kho mã. Bảng~\ref{bang:aihieu1} và Bảng~\ref{bang:aihieu2} là hai mục trong nhật ký của Hiếu, Bảng~\ref{bang:aihiep} tóm tắt nhật ký của Hiệp. Các mục đến B13 dùng Claude Opus 5.5, mục B14 dùng Claude Opus 5.6.
+Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_log/} của kho mã. Bảng~\ref{bang:aihieu1} và Bảng~\ref{bang:aihieu2} là hai mục trong nhật ký của Hiếu, Bảng~\ref{bang:aihiep} tóm tắt nhật ký của Hiệp. Các mục đến B13 dùng Claude Opus 5.5, mục B14 dùng Claude Opus 5.6. Bảng~\ref{bang:aihuy1} và Bảng~\ref{bang:aihuy2} là hai mục trong nhật ký của Huy.
 
 \begin{table}[htbp]
   \centering
@@ -50,4 +50,31 @@ Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_lo
   \end{tabular}
 \end{table}
 
-\chotrong{Còn thiếu: nhật ký của Huy}
+% Nguồn nhật ký của Huy: báo cáo Word BaoCaoNBDH.docx của Huy (Bảng C.1, C.2)
+\begin{table}[htbp]
+  \centering
+  \caption{Nhật ký C1}\label{bang:aihuy1}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 21/11/2026 \\ \hline
+    Người sử dụng & Huy \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & Tham khảo phương án so sánh cho D3: dùng D3b làm đối chứng, giống hệt D3 trừ khoảng đệm 64 byte cho mỗi tổng riêng, để chênh lệch thời gian giữa D3 và D3b phản ánh riêng tác hại của chia sẻ giả; so thêm D3b với D2 để thấy chi phí của việc ghi tổng riêng ra bộ nhớ ở mỗi vòng lặp. \\ \hline
+    Tóm tắt prompt & Gợi ý thêm phương án thiết kế song song để so sánh với thiết kế D1, D2. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Nhật ký C2}\label{bang:aihuy2}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 30/11/2026 \\ \hline
+    Người sử dụng & Huy \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & Tham khảo phương án so sánh cho D5: so D5 với D1 (chỉ khác nhau ở vector hóa) và với D0, ở một luồng và nhiều luồng, với dữ liệu vừa bộ nhớ đệm và dữ liệu nằm trong RAM, để thấy khi nào vector hóa có lợi và khi nào bị giới hạn bởi băng thông bộ nhớ. \\ \hline
+    Tóm tắt prompt & Gợi ý thiết kế D5 và so sánh D5 với D1. \\ \hline
+  \end{tabular}
+\end{table}

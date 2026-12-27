@@ -33,7 +33,7 @@ bảy phương án tích vô hướng trên OpenMP, rồi thực hiện chín th
   \item E1–E8 chỉ đo trên một máy, có CPU lai (P-core, E-core, LP E-core), chạy trong WSL2. WSL2 báo 11 lõi
         thay vì 16 và không cho chọn luồng chạy trên loại lõi nào, nên chưa tách được ảnh hưởng của
         từng loại lõi.
-  \item Chưa so sánh lập lịch \texttt{static} với \texttt{dynamic} trên cùng một phương án: E7 mới chỉ có phần
+  \item Chưa so sánh lập lịch static với dynamic trên cùng một phương án: E7 mới chỉ có phần
         khoảng đệm.
   \item Chưa đo B nằm giữa 262.144 và 1.048.576, nên chưa biết chính xác từ mức B nào thì V5 và atomic
         vượt V4.
@@ -55,6 +55,6 @@ bảy phương án tích vô hướng trên OpenMP, rồi thực hiện chín th
         ở ảnh lớn nhất.
   \item Cải tiến V5 cho dữ liệu lệch, khi phần lớn phần tử dồn vào một khối và một luồng phải làm gần hết
         việc.
-  \item So sánh thêm lập lịch \texttt{dynamic}, đo các mức B giữa 262.144 và 1.048.576 và tệp lớn hơn tổng
+  \item So sánh thêm lập lịch dynamic, đo các mức B giữa 262.144 và 1.048.576 và tệp lớn hơn tổng
         RAM; đo trên Linux chạy trực tiếp, máy nhiều socket hoặc GPU.
 \end{itemize}
