@@ -2,55 +2,51 @@
 % Nguồn: docs/ai_log/hieu.md (chép nguyên văn), docs/ai_log/hiep.md (tóm tắt)
 \phuluc{B}{Sử dụng AI}
 
-Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_log/} của kho mã. Bảng~\ref{bang:aihieu1} và Bảng~\ref{bang:aihieu2} là hai mục trong nhật ký của Hiếu, Bảng~\ref{bang:aihiep} tóm tắt nhật ký của Hiệp, Bảng~\ref{bang:aihuy1} và Bảng~\ref{bang:aihuy2} là hai mục trong nhật ký của Huy.
+Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_log/} của kho mã. Bảng~\ref{bang:aihieu1} và Bảng~\ref{bang:aihieu2} là hai mục trong nhật ký của Hiếu, Bảng~\ref{bang:aihiep} tóm tắt nhật ký của Hiệp. Các mục đến B13 dùng Claude Opus 5.5, mục B14 dùng Claude Opus 5.6. Bảng~\ref{bang:aihuy1} và Bảng~\ref{bang:aihuy2} là hai mục trong nhật ký của Huy.
 
 \begin{table}[htbp]
   \centering
   \caption{Nhật ký A1}\label{bang:aihieu1}
-  \begin{tabular}{L{3.4cm}L{10.6cm}}
-    \toprule
-    \textbf{Mục} & \textbf{Nội dung} \\
-    \midrule
-    Thời gian & 20/11/2026 \\
-    Người sử dụng & Hiếu \\
-    Công cụ/mô hình & Claude Opus 5.5 \\
-    Mục đích & ánh xạ Zipf vào [0,1) để bin 0 ≈ 38\% (s = 1,5) với mọi B; sinh $10^8$ phần tử đủ nhanh; normal cho cùng dữ liệu trên mọi máy \\
-    Tóm tắt prompt & Hướng dẫn viết phân phối đảo bit, onebin, sorted và test \\
-    \bottomrule
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 20/11/2026 \\ \hline
+    Người sử dụng & Hiếu \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & ánh xạ Zipf vào [0,1) để bin 0 ≈ 38\% (s = 1,5) với mọi B; sinh $10^8$ phần tử đủ nhanh; normal cho cùng dữ liệu trên mọi máy \\ \hline
+    Tóm tắt prompt & Hướng dẫn viết phân phối đảo bit, onebin, sorted và test \\ \hline
   \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
   \centering
   \caption{Nhật ký A2}\label{bang:aihieu2}
-  \begin{tabular}{L{3.4cm}L{10.6cm}}
-    \toprule
-    \textbf{Mục} & \textbf{Nội dung} \\
-    \midrule
-    Thời gian & 28/11/2026 \\
-    Người sử dụng & Hiếu \\
-    Công cụ/mô hình & Claude Opus 5.5 \\
-    Mục đích & viết script kiểm tra môi trường trước khi build và đo (KE\_HOACH mục 6.2): scripts/check\_env.sh chạy trong WSL và scripts/check\_windows.ps1 chạy phía Windows; phát hiện các lỗi hay gặp trên máy nhóm (repo nằm trong /mnt/c, file CRLF, thiếu OpenMP hoặc sanitizer, CPU lai, topology WSL ảo, RAM cấp cho WSL, chạy pin hoặc power mode thấp) \\
-    Tóm tắt prompt & Hỏi AI nên kiểm tra những gì trước khi build và đo trên máy nhóm (WSL2, CPU lai, RAM cấp cho WSL, nguồn điện, power mode); cách kiểm tra OpenMP và sanitizer bằng chương trình C nhỏ thay vì chỉ xem phiên bản. \\
-    \bottomrule
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 28/11/2026 \\ \hline
+    Người sử dụng & Hiếu \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & viết script kiểm tra môi trường trước khi build và đo (KE\_HOACH mục 6.2): scripts/check\_env.sh chạy trong WSL và scripts/check\_windows.ps1 chạy phía Windows; phát hiện các lỗi hay gặp trên máy nhóm (repo nằm trong /mnt/c, file CRLF, thiếu OpenMP hoặc sanitizer, CPU lai, topology WSL ảo, RAM cấp cho WSL, chạy pin hoặc power mode thấp) \\ \hline
+    Tóm tắt prompt & Hỏi AI nên kiểm tra những gì trước khi build và đo trên máy nhóm (WSL2, CPU lai, RAM cấp cho WSL, nguồn điện, power mode); cách kiểm tra OpenMP và sanitizer bằng chương trình C nhỏ thay vì chỉ xem phiên bản. \\ \hline
   \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
   \centering
-  \caption{Tóm tắt nhật ký của Hiệp (Claude Opus 5.5)}\label{bang:aihiep}
-  \begin{tabular}{L{1.2cm}L{1.6cm}L{10.8cm}}
-    \toprule
-    \textbf{Mục} & \textbf{Ngày} & \textbf{Nội dung AI hỗ trợ} \\
-    \midrule
-    – & 18/11 & Kiểm tra môi trường WSL, ghi cấu hình máy, viết phần cài đặt trong README \\
-    B7 & 18/11 & Viết bản tuần tự V0 và các ca kiểm thử của V0 \\
-    B8 & 21/11 & Viết V3a và kiểm thử đối chiếu với V0 \\
-    B9 & 21/11 & Sửa hàm \texttt{bin\_of} cho các giá trị NaN, vô cùng và rất lớn \\
-    B10 & 21/11 & Giải thích mã và chia sẻ giả, không sinh mã \\
-    B11 & 22/11 & Chỉ ra bản V3b tự viết vẫn gộp tuần tự, sửa thành gộp song song theo bin \\
-    B12 & 22/11 & Viết V4 với bản sao đặt trên heap \\
-    \bottomrule
+  \caption{Tóm tắt nhật ký của Hiệp}\label{bang:aihiep}
+  \begin{tabular}{|L{1.2cm}|L{1.6cm}|L{10.8cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Ngày} & \textbf{Nội dung AI hỗ trợ} \\ \hline
+    – & 18/11 & Kiểm tra môi trường WSL, ghi cấu hình máy, viết phần cài đặt trong README \\ \hline
+    B7 & 18/11 & Viết bản tuần tự V0 và các ca kiểm thử của V0 \\ \hline
+    B8 & 21/11 & Viết V3a và kiểm thử đối chiếu với V0 \\ \hline
+    B9 & 21/11 & Sửa hàm \texttt{bin\_of} cho các giá trị NaN, vô cùng và rất lớn \\ \hline
+    B10 & 21/11 & Giải thích mã và chia sẻ giả, không sinh mã \\ \hline
+    B11 & 22/11 & Chỉ ra bản V3b tự viết vẫn gộp tuần tự, sửa thành gộp song song theo bin \\ \hline
+    B12 & 22/11 & Viết V4 với bản sao đặt trên heap \\ \hline
+    B13 & 06/12 & Tìm hiểu cách dồn dữ liệu theo dải bin khi số bin lớn; hỗ trợ cài đặt V5: đề xuất thuật toán, viết \texttt{hist\_partition} và kiểm thử đối chiếu với V0 \\ \hline
+    B14 & 25/12 & Tìm hiểu cách đọc và đếm theo khối khi tệp lớn hơn bộ nhớ; hỗ trợ cài đặt V6: viết \texttt{hist\_file} và kiểm thử đối chiếu với V0 \\ \hline
   \end{tabular}
 \end{table}
 
@@ -58,31 +54,27 @@ Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_lo
 \begin{table}[htbp]
   \centering
   \caption{Nhật ký C1}\label{bang:aihuy1}
-  \begin{tabular}{L{3.4cm}L{10.6cm}}
-    \toprule
-    \textbf{Mục} & \textbf{Nội dung} \\
-    \midrule
-    Thời gian & 21/11/2026 \\
-    Người sử dụng & Huy \\
-    Công cụ/mô hình & Claude Opus 5.5 \\
-    Mục đích & Tham khảo phương án so sánh cho D3: dùng D3b làm đối chứng, giống hệt D3 trừ khoảng đệm 64 byte cho mỗi tổng riêng, để chênh lệch thời gian giữa D3 và D3b phản ánh riêng tác hại của chia sẻ giả; so thêm D3b với D2 để thấy chi phí của việc ghi tổng riêng ra bộ nhớ ở mỗi vòng lặp. \\
-    Tóm tắt prompt & Gợi ý thêm phương án thiết kế song song để so sánh với thiết kế D1, D2. \\
-    \bottomrule
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 21/11/2026 \\ \hline
+    Người sử dụng & Huy \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & Tham khảo phương án so sánh cho D3: dùng D3b làm đối chứng, giống hệt D3 trừ khoảng đệm 64 byte cho mỗi tổng riêng, để chênh lệch thời gian giữa D3 và D3b phản ánh riêng tác hại của chia sẻ giả; so thêm D3b với D2 để thấy chi phí của việc ghi tổng riêng ra bộ nhớ ở mỗi vòng lặp. \\ \hline
+    Tóm tắt prompt & Gợi ý thêm phương án thiết kế song song để so sánh với thiết kế D1, D2. \\ \hline
   \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
   \centering
   \caption{Nhật ký C2}\label{bang:aihuy2}
-  \begin{tabular}{L{3.4cm}L{10.6cm}}
-    \toprule
-    \textbf{Mục} & \textbf{Nội dung} \\
-    \midrule
-    Thời gian & 30/11/2026 \\
-    Người sử dụng & Huy \\
-    Công cụ/mô hình & Claude Opus 5.5 \\
-    Mục đích & Tham khảo phương án so sánh cho D5: so D5 với D1 (chỉ khác nhau ở vector hóa) và với D0, ở một luồng và nhiều luồng, với dữ liệu vừa bộ nhớ đệm và dữ liệu nằm trong RAM, để thấy khi nào vector hóa có lợi và khi nào bị giới hạn bởi băng thông bộ nhớ. \\
-    Tóm tắt prompt & Gợi ý thiết kế D5 và so sánh D5 với D1. \\
-    \bottomrule
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 30/11/2026 \\ \hline
+    Người sử dụng & Huy \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & Tham khảo phương án so sánh cho D5: so D5 với D1 (chỉ khác nhau ở vector hóa) và với D0, ở một luồng và nhiều luồng, với dữ liệu vừa bộ nhớ đệm và dữ liệu nằm trong RAM, để thấy khi nào vector hóa có lợi và khi nào bị giới hạn bởi băng thông bộ nhớ. \\ \hline
+    Tóm tắt prompt & Gợi ý thiết kế D5 và so sánh D5 với D1. \\ \hline
   \end{tabular}
 \end{table}

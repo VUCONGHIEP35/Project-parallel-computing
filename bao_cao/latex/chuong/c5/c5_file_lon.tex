@@ -10,19 +10,17 @@
 \begin{table}[htbp]
   \centering
   \caption{Cấu hình máy và điều kiện đo của E9}\label{bang:mayE9}
-  \begin{tabular}{L{3.9cm}L{10.1cm}}
-    \toprule
-    \textbf{Thành phần} & \textbf{Thông số} \\
-    \midrule
-    CPU & Intel Core i7-12700H: 6 P-core, 8 E-core, 20 luồng phần cứng; L2 tổng 11,5 MiB, L3 24 MiB \\
-    RAM & Một thanh 8 GB DDR5-4800, dùng được 7,63 GiB; còn trống 0,86 GiB trước khi đo E9 và 0,74 GiB trước khi đo E9K \\
-    Ổ đĩa chứa tệp & SSD NVMe Intel SSDPEKNU512GZ \\
-    Hệ điều hành & Windows 11 Home Single Language 10.0.26300 \\
-    Trình biên dịch & GCC 15.1.0 (MSYS2 UCRT64), cùng cờ biên dịch với máy đo chính \\
-    Thiết lập OpenMP & \texttt{OMP\_DYNAMIC=false}; không ghim luồng vào lõi, vì OpenMP của GCC trên Windows không hỗ trợ \\
-    Điều kiện máy & Cắm sạc, chế độ nguồn Performance; VS Code và các chương trình nền vẫn mở, khi đo E9 có thêm trình duyệt \\
-    Ngày đo & 25/12/2026: E9 lúc 11 giờ 53, E9K lúc 21 giờ 03 \\
-    \bottomrule
+  \begin{tabular}{|L{3.9cm}|L{10.1cm}|}
+    \hline
+    \textbf{Thành phần} & \textbf{Thông số} \\ \hline
+    CPU & Intel Core i7-12700H: 6 P-core, 8 E-core, 20 luồng phần cứng; L2 tổng 11,5 MiB, L3 24 MiB \\ \hline
+    RAM & Một thanh 8 GB DDR5-4800, dùng được 7,63 GiB; còn trống 0,86 GiB trước khi đo E9 và 0,74 GiB trước khi đo E9K \\ \hline
+    Ổ đĩa chứa tệp & SSD NVMe Intel SSDPEKNU512GZ \\ \hline
+    Hệ điều hành & Windows 11 Home Single Language 10.0.26300 \\ \hline
+    Trình biên dịch & GCC 15.1.0 (MSYS2 UCRT64), cùng cờ biên dịch với máy đo chính \\ \hline
+    Thiết lập OpenMP & \texttt{OMP\_DYNAMIC=false}; không ghim luồng vào lõi, vì OpenMP của GCC trên Windows không hỗ trợ \\ \hline
+    Điều kiện máy & Cắm sạc, chế độ nguồn Performance; VS Code và các chương trình nền vẫn mở, khi đo E9 có thêm trình duyệt \\ \hline
+    Ngày đo & 25/12/2026: E9 lúc 11 giờ 53, E9K lúc 21 giờ 03 \\ \hline
   \end{tabular}
 \end{table}
 
@@ -35,17 +33,15 @@ Windows có thể giữ lại một phần tệp trong RAM sau lần đọc trư
 \begin{table}[htbp]
   \centering
   \caption{Thời gian (giây) và bộ nhớ của V6 theo số luồng, E9, N = $10^9$, B = 256, khối 4 MiB. Tăng tốc tính so với V6 chạy 1 luồng}\label{bang:v6}
-  \begin{tabular}{R{0.6cm}R{1.1cm}R{1.2cm}R{1.1cm}R{2.4cm}R{1.5cm}R{1.5cm}R{1.7cm}}
-    \toprule
-    \textbf{T} & \textbf{Đọc} & \textbf{Đếm} & \textbf{Tổng} & \textbf{Nhỏ nhất – lớn nhất} & \textbf{Tăng tốc đếm} & \textbf{Tăng tốc tổng} & \textbf{RAM cao nhất (MiB)} \\
-    \midrule
-    1  & 2,46 & 1,077 & 3,54 & 3,14 – 3,82  & 1,0  & 1,00 & 8,2 \\
-    2  & 2,73 & 0,607 & 3,36 & 2,96 – 4,15  & 1,8  & 1,05 & 12,1 \\
-    4  & 2,55 & 0,284 & 2,84 & 2,40 – 10,96 & 3,8  & 1,25 & 18,7 \\
-    8  & 2,09 & 0,144 & 2,25 & 2,18 – 2,41  & 7,5  & 1,57 & 36,6 \\
-    16 & 2,34 & 0,073 & 2,43 & 2,34 – 2,53  & 14,7 & 1,46 & 68,8 \\
-    20 & 2,35 & 0,059 & 2,44 & 2,35 – 2,51  & 18,2 & 1,45 & 85,0 \\
-    \bottomrule
+  \begin{tabular}{|R{0.6cm}|R{1.1cm}|R{1.2cm}|R{1.1cm}|R{2.4cm}|R{1.5cm}|R{1.5cm}|R{1.7cm}|}
+    \hline
+    \textbf{T} & \textbf{Đọc} & \textbf{Đếm} & \textbf{Tổng} & \textbf{Nhỏ nhất – lớn nhất} & \textbf{Tăng tốc đếm} & \textbf{Tăng tốc tổng} & \textbf{RAM cao nhất (MiB)} \\ \hline
+    1  & 2,46 & 1,077 & 3,54 & 3,14 – 3,82  & 1,0  & 1,00 & 8,2 \\ \hline
+    2  & 2,73 & 0,607 & 3,36 & 2,96 – 4,15  & 1,8  & 1,05 & 12,1 \\ \hline
+    4  & 2,55 & 0,284 & 2,84 & 2,40 – 10,96 & 3,8  & 1,25 & 18,7 \\ \hline
+    8  & 2,09 & 0,144 & 2,25 & 2,18 – 2,41  & 7,5  & 1,57 & 36,6 \\ \hline
+    16 & 2,34 & 0,073 & 2,43 & 2,34 – 2,53  & 14,7 & 1,46 & 68,8 \\ \hline
+    20 & 2,35 & 0,059 & 2,44 & 2,35 – 2,51  & 18,2 & 1,45 & 85,0 \\ \hline
   \end{tabular}
 \end{table}
 
@@ -60,16 +56,14 @@ Trong Bảng~\ref{bang:v6}, cột Đọc và Đếm là thời gian trung bình 
 \begin{table}[htbp]
   \centering
   \caption{Thời gian (giây) và bộ nhớ của V6 theo kích thước khối, E9K, N = $10^9$, B = 256, 16 luồng}\label{bang:v6khoi}
-  \begin{tabular}{R{1.6cm}R{1.6cm}R{1.2cm}R{1.2cm}R{1.2cm}R{2.4cm}R{2.0cm}}
-    \toprule
-    \textbf{Khối} & \textbf{Số khối} & \textbf{Đọc} & \textbf{Đếm} & \textbf{Tổng} & \textbf{Nhỏ nhất – lớn nhất} & \textbf{RAM cao nhất (MiB)} \\
-    \midrule
-    64 KiB  & 61.036 & 4,22 & 0,070 & 4,30 & 4,15 – 5,12 & 6,8 \\
-    256 KiB & 15.259 & 3,05 & 0,067 & 3,13 & 2,89 – 3,19 & 8,8 \\
-    1 MiB   & 3.815  & 2,43 & 0,069 & 2,51 & 2,34 – 2,63 & 20,8 \\
-    4 MiB   & 954    & 2,43 & 0,075 & 2,53 & 2,49 – 2,69 & 68,8 \\
-    16 MiB  & 239    & 2,29 & 0,076 & 2,46 & 2,34 – 3,01 & 260,9 \\
-    \bottomrule
+  \begin{tabular}{|R{1.6cm}|R{1.6cm}|R{1.2cm}|R{1.2cm}|R{1.2cm}|R{2.4cm}|R{2.0cm}|}
+    \hline
+    \textbf{Khối} & \textbf{Số khối} & \textbf{Đọc} & \textbf{Đếm} & \textbf{Tổng} & \textbf{Nhỏ nhất – lớn nhất} & \textbf{RAM cao nhất (MiB)} \\ \hline
+    64 KiB  & 61.036 & 4,22 & 0,070 & 4,30 & 4,15 – 5,12 & 6,8 \\ \hline
+    256 KiB & 15.259 & 3,05 & 0,067 & 3,13 & 2,89 – 3,19 & 8,8 \\ \hline
+    1 MiB   & 3.815  & 2,43 & 0,069 & 2,51 & 2,34 – 2,63 & 20,8 \\ \hline
+    4 MiB   & 954    & 2,43 & 0,075 & 2,53 & 2,49 – 2,69 & 68,8 \\ \hline
+    16 MiB  & 239    & 2,29 & 0,076 & 2,46 & 2,34 – 3,01 & 260,9 \\ \hline
   \end{tabular}
 \end{table}
 

@@ -30,18 +30,21 @@ hóa histogram sao cho thật sự nhanh hơn.
 
 Báo cáo nghiên cứu bài toán tính histogram song song cho dữ liệu lớn bằng OpenMP trên một máy Intel
 Core Ultra 7 155H (16 lõi, 22 luồng), chạy trong WSL2. Nhóm thiết kế theo phương pháp PCAM và cài đặt
-năm nhóm phương án: tuần tự (V0), atomic (V1), critical (V2), mảng đếm cục bộ của mỗi luồng với gộp
-tuần tự hoặc gộp song song (V3a, V3b), và reduction mảng của OpenMP (V4). Mỗi cấu hình được đo 7 lần,
-lấy trung vị.
+bảy nhóm phương án: tuần tự (V0), atomic (V1), critical (V2), mảng đếm cục bộ của mỗi luồng với gộp
+tuần tự hoặc gộp song song (V3a, V3b), reduction mảng của OpenMP (V4), chia khối hai lượt cho số bin rất
+lớn (V5), và đọc rồi đếm theo khối cho tệp lớn hơn bộ nhớ trống (V6, đo trên một máy khác). Mỗi cấu hình
+được đo 7 lần, lấy trung vị.
 
-Kết quả đo cho thấy ba điểm chính. Thứ nhất, khi số bin nhỏ, các phương án dùng mảng đếm cục bộ, nhất
+Kết quả đo cho thấy bốn điểm chính. Thứ nhất, khi số bin nhỏ, các phương án dùng mảng đếm cục bộ, nhất
 là reduction mảng của OpenMP, cho tăng tốc tốt nhất, còn atomic và critical lại chậm hơn cả bản tuần
 tự. Thứ hai, số bin quyết định phương án nào chạy nhanh hơn: khi số bin rất lớn, các mảng cục bộ không
-còn vừa bộ nhớ đệm nên mất lợi thế, và atomic trở nên đáng dùng hơn. Thứ ba, phân phối dữ liệu ảnh hưởng
+còn vừa bộ nhớ đệm nên mất lợi thế; khi đó chia khối hai lượt (V5) nhanh nhất với dữ liệu đều. Thứ ba, phân phối dữ liệu ảnh hưởng
 mạnh đến tranh chấp: khi dữ liệu dồn vào ít bin, atomic chậm đi rõ rệt, còn các phương án dùng mảng cục
-bộ bị ảnh hưởng ít hơn nhiều.
+bộ bị ảnh hưởng ít hơn nhiều. Thứ tư, đọc và đếm theo khối (V6) đếm được tệp lớn hơn bộ nhớ trống với
+rất ít bộ nhớ, nhưng tổng thời gian bị giới hạn bởi tốc độ đọc ổ đĩa nên thêm luồng không giảm được nhiều.
 
 Đối với bài chung tích vô hướng, tăng tốc bị giới hạn bởi băng thông bộ nhớ: từ một số luồng nhất định
 trở đi, thời gian chạy gần như không giảm thêm. Từ các kết quả trên, nhóm đề xuất chọn phương án theo số
-bin: dùng reduction mảng khi mảng cục bộ vừa bộ nhớ đệm, dùng atomic khi số bin rất lớn, và không sử
-dụng toàn bộ số luồng logic của máy.
+bin và phân phối dữ liệu: dùng reduction mảng hoặc mảng cục bộ khi số bin chưa quá lớn; khi số bin rất
+lớn, dùng V5 nếu dữ liệu đều và mảng cục bộ gộp song song (V3b) nếu dữ liệu lệch mạnh; không sử dụng
+toàn bộ số luồng logic của máy.

@@ -6,47 +6,43 @@
 
 % --- Bảng ký hiệu ---
 \begin{center}
-\begin{tabular}{L{2.4cm}L{11.6cm}}
-\toprule
-\textbf{Ký hiệu} & \textbf{Ý nghĩa} \\
-\midrule
-$N$ & Số phần tử của dữ liệu vào \\
-$B$ & Số bin của histogram \\
-$T$ & Số luồng OpenMP dùng trong một lần chạy \\
-$P$ & Số lõi vật lý của máy đo, $P = 16$ \\
-$S$, $E$ & Tăng tốc và hiệu suất (mục~\ref{muc:congthuc}) \\
-V0 & Histogram tuần tự, mốc để tính tăng tốc \\
-V1 & Mảng đếm dùng chung, mỗi lần tăng là một phép \texttt{atomic} \\
-V2 & Mảng đếm dùng chung, mỗi lần tăng nằm trong vùng \texttt{critical} \\
-V3a & Mảng cục bộ cho từng luồng, gộp tuần tự \\
-V3b & Mảng cục bộ cho từng luồng, gộp song song theo bin \\
-V4 & Mệnh đề \texttt{reduction} của OpenMP trên cả mảng đếm \\
-V5 & Chia khối hai lượt: gom phần tử theo khối bin rồi mới đếm \\
-V6 & Tệp lớn hơn bộ nhớ: mỗi luồng tự đọc từng khối của tệp rồi đếm vào mảng cục bộ \\
-D0 & Tích vô hướng tuần tự \\
-D1, D5 & \texttt{reduction} trên một biến tổng; D5 thêm \texttt{simd} \\
-D2 & Tự chia khối, mỗi luồng một tổng riêng, gộp thủ công \\
-D3, D3b & Cộng thẳng vào mảng tổng riêng: các ô sát nhau (D3) hoặc mỗi ô đệm đủ 64 byte (D3b) \\
-D4 & Một biến tổng dùng chung, mỗi lần cộng là một phép \texttt{atomic} \\
-\bottomrule
+\begin{tabular}{|L{2.4cm}|L{11.6cm}|}
+\hline
+\textbf{Ký hiệu} & \textbf{Ý nghĩa} \\ \hline
+$N$ & Số phần tử của dữ liệu vào \\ \hline
+$B$ & Số bin của histogram \\ \hline
+$T$ & Số luồng OpenMP dùng trong một lần chạy \\ \hline
+$P$ & Số lõi vật lý của máy đo, $P = 16$ \\ \hline
+$S$, $E$ & Tăng tốc và hiệu suất (mục~\ref{muc:congthuc}) \\ \hline
+V0 & Histogram tuần tự, mốc để tính tăng tốc \\ \hline
+V1 & Mảng đếm dùng chung, mỗi lần tăng là một phép \texttt{atomic} \\ \hline
+V2 & Mảng đếm dùng chung, mỗi lần tăng nằm trong vùng \texttt{critical} \\ \hline
+V3a & Mảng cục bộ cho từng luồng, gộp tuần tự \\ \hline
+V3b & Mảng cục bộ cho từng luồng, gộp song song theo bin \\ \hline
+V4 & Mệnh đề \texttt{reduction} của OpenMP trên cả mảng đếm \\ \hline
+V5 & Chia khối hai lượt: gom phần tử theo khối bin rồi mới đếm \\ \hline
+V6 & Tệp lớn hơn bộ nhớ: mỗi luồng tự đọc từng khối của tệp rồi đếm vào mảng cục bộ \\ \hline
+D0 & Tích vô hướng tuần tự \\ \hline
+D1, D5 & \texttt{reduction} trên một biến tổng; D5 thêm \texttt{simd} \\ \hline
+D2 & Tự chia khối, mỗi luồng một tổng riêng, gộp thủ công \\ \hline
+D3, D3b & Cộng thẳng vào mảng tổng riêng: các ô sát nhau (D3) hoặc mỗi ô đệm đủ 64 byte (D3b) \\ \hline
+D4 & Một biến tổng dùng chung, mỗi lần cộng là một phép \texttt{atomic} \\ \hline
 \end{tabular}
 \end{center}
 
 % --- Bảng thuật ngữ ---
 \begin{center}
-\begin{tabular}{L{3.2cm}L{10.8cm}}
-\toprule
-\textbf{Thuật ngữ} & \textbf{Tiếng Anh, giải thích} \\
-\midrule
-luồng & \emph{thread}. Đơn vị thực thi, các luồng dùng chung bộ nhớ \\
-bin & Một khoảng giá trị của histogram, ứng với một ô đếm \\
-tăng tốc & \emph{speedup}. Thời gian tuần tự chia cho thời gian song song \\
-hiệu suất & \emph{efficiency}. Tăng tốc chia cho số luồng \\
-tranh chấp & \emph{contention}. Nhiều luồng cùng cần ghi một ô nhớ hay một dòng đệm nên phải chờ nhau \\
-dòng đệm & \emph{cache line}. Đơn vị 64 byte mà các bộ nhớ đệm trao đổi với nhau \\
-chia sẻ giả & \emph{false sharing}. Các luồng ghi những ô khác nhau nhưng chung một dòng đệm \\
-gộp & \emph{merge}, \emph{reduction}. Cộng kết quả riêng của các luồng thành kết quả chung \\
-mảng cục bộ & Mảng đếm riêng của một luồng \\
-\bottomrule
+\begin{tabular}{|L{3.2cm}|L{10.8cm}|}
+\hline
+\textbf{Thuật ngữ} & \textbf{Tiếng Anh, giải thích} \\ \hline
+luồng & \emph{thread}. Đơn vị thực thi, các luồng dùng chung bộ nhớ \\ \hline
+bin & Một khoảng giá trị của histogram, ứng với một ô đếm \\ \hline
+tăng tốc & \emph{speedup}. Thời gian tuần tự chia cho thời gian song song \\ \hline
+hiệu suất & \emph{efficiency}. Tăng tốc chia cho số luồng \\ \hline
+tranh chấp & \emph{contention}. Nhiều luồng cùng cần ghi một ô nhớ hay một dòng đệm nên phải chờ nhau \\ \hline
+dòng đệm & \emph{cache line}. Đơn vị 64 byte mà các bộ nhớ đệm trao đổi với nhau \\ \hline
+chia sẻ giả & \emph{false sharing}. Các luồng ghi những ô khác nhau nhưng chung một dòng đệm \\ \hline
+gộp & \emph{merge}, \emph{reduction}. Cộng kết quả riêng của các luồng thành kết quả chung \\ \hline
+mảng cục bộ & Mảng đếm riêng của một luồng \\ \hline
 \end{tabular}
 \end{center}

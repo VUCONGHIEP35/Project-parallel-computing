@@ -5,13 +5,6 @@
 % =====================================================================
 \chapter{THIẾT KẾ THEO PHƯƠNG PHÁP PCAM}\label{chuong:pcam}
 
-Chương này thiết kế lời giải song song cho bài toán ở Chương~\ref{chuong:gioithieu}: cho $N$ số thực
-$x[0], \dots, x[N-1]$ trong $[0, 1)$ và số bin $B$, đếm xem mỗi bin có bao nhiêu phần tử.
-Thiết kế đi theo bốn bước của phương pháp PCAM: phân hoạch, truyền thông, gộp tác vụ và ánh xạ.
-Cuối chương là mô hình chi phí, từ đó nhóm nêu các dự đoán để đối chiếu với số đo ở Chương~\ref{chuong:ketqua}.
-
-Các sơ đồ trong chương dùng chung một ví dụ nhỏ: $N = 16$ phần tử, $B = 4$ bin và $T = 4$ luồng (thread).
-
 \section{Phân hoạch (Partitioning)}\label{muc:phanhoach}
 
 Việc nhỏ nhất trong bài toán là xử lý một phần tử: đọc $x[i]$, tính số bin $b$ của nó, rồi cộng 1 vào
@@ -19,7 +12,8 @@ Việc nhỏ nhất trong bài toán là xử lý một phần tử: đọc $x[i
 $10^8$ lớn hơn số luồng rất nhiều, nên có đủ việc để chia đều.
 
 Nhóm chia theo dữ liệu vào: mảng $x$ được cắt thành $T$ khối liên tục, mỗi khối khoảng $N/T$ phần tử,
-và mỗi luồng nhận một khối. Hình~\ref{hinh:chiakhoi} minh họa cách chia này trên ví dụ.
+và mỗi luồng nhận một khối. Hình~\ref{hinh:chiakhoi} minh họa cách chia này trên một ví dụ nhỏ, dùng chung cho
+các sơ đồ trong chương: $N = 16$ phần tử, $B = 4$ bin và $T = 4$ luồng (thread).
 
 \hinh{hinh_2_1.png}{Chia mảng dữ liệu vào thành T khối liên tục, mỗi khối giao cho một luồng}{hinh:chiakhoi}
 
@@ -45,17 +39,15 @@ luồng cùng đọc hoặc ghi một vùng nhớ, kéo theo chi phí đồng b�
 \begin{table}[htbp]
   \centering
   \caption{Các loại truyền thông trong bài toán histogram}\label{bang:truyenthong}
-  \begin{tabular}{L{2.4cm}L{3.6cm}L{5.1cm}L{2.6cm}}
-    \toprule
-    \textbf{Loại} & \textbf{Vùng nhớ dùng chung} & \textbf{Đặc điểm} & \textbf{Cần đồng bộ?} \\
-    \midrule
+  \begin{tabular}{|L{2.31cm}|L{3.47cm}|L{4.91cm}|L{2.5cm}|}
+    \hline
+    \textbf{Loại} & \textbf{Vùng nhớ dùng chung} & \textbf{Đặc điểm} & \textbf{Cần đồng bộ?} \\ \hline
     Đọc dữ liệu & Mảng $x$, mỗi luồng đọc khối của mình
-      & Không luồng nào ghi vào $x$, các luồng chỉ chia nhau băng thông bộ nhớ & Không \\
+      & Không luồng nào ghi vào $x$, các luồng chỉ chia nhau băng thông bộ nhớ & Không \\ \hline
     Cập nhật ô đếm & Mảng đếm, mọi luồng có thể ghi cùng một ô
-      & Ô bị ghi phụ thuộc dữ liệu, không biết trước; rất nhiều lần ghi dồn vào ít ô & Có, ở mỗi phần tử \\
+      & Ô bị ghi phụ thuộc dữ liệu, không biết trước; rất nhiều lần ghi dồn vào ít ô & Có, ở mỗi phần tử \\ \hline
     Gộp kết quả & $T$ mảng đếm cộng vào một mảng
-      & Biết trước ô nào cộng với ô nào; tổng cộng $T \cdot B$ phép cộng & Không, nếu mỗi bin do một luồng cộng \\
-    \bottomrule
+      & Biết trước ô nào cộng với ô nào; tổng cộng $T \cdot B$ phép cộng & Không, nếu mỗi bin do một luồng cộng \\ \hline
   \end{tabular}
 \end{table}
 
@@ -133,14 +125,18 @@ dữ liệu rơi vào một dải thì một luồng làm gần hết việc đ�
 
 \section{Ánh xạ (Mapping)}\label{muc:anhxa}
 
-Mỗi khối dữ liệu được giao cho một luồng OpenMP bằng \texttt{schedule(static)}: khối nào thuộc luồng nào
+\begin{sloppypar}
+Mỗi khối dữ liệu được giao cho một luồng bằng \texttt{schedule(static)} của OpenMP: khối nào thuộc luồng nào
 được định sẵn khi vào vòng lặp, không tốn chi phí phân phát lúc chạy. Pha gộp của V3b cũng chia các bin
 theo cách này. Riêng bước đếm theo dải của V5 dùng \texttt{schedule(dynamic,~1)}: số phần tử của các
 dải không biết trước, nên luồng nào xong dải của mình thì nhận dải kế tiếp.
+\end{sloppypar}
 
+\begin{sloppypar}
 Để các luồng không bị hệ điều hành chuyển qua lại giữa các lõi, nhóm đặt \texttt{OMP\_PLACES=cores} và
 \texttt{OMP\_PROC\_BIND=close}: mỗi luồng được gắn với một lõi, các luồng liền nhau nằm ở các lõi gần
 nhau. Số luồng $T$ được khảo sát từ 1 đến 22, là số luồng logic của máy đo.
+\end{sloppypar}
 
 Trên máy đo, việc ánh xạ này có một giới hạn. Chương trình chạy trong WSL2, và WSL2 báo 11 lõi với 2
 luồng mỗi lõi, trong khi CPU thật có 16 lõi thuộc ba loại nhanh chậm khác nhau. OpenMP chỉ gắn được
@@ -152,9 +148,9 @@ mục~\ref{muc:hanchedo}.
 \input{chuong/c2_5_pcam_tich_vo_huong}
 
 
-\section{Mô hình chi phí}\label{muc:chiphi}
+\section{Ước lượng thời gian chạy}\label{muc:chiphi}
 
-Mô hình dưới đây ước lượng thời gian chạy từ số phép toán, dùng để dự đoán phương án nào có lợi trong
+Các công thức dưới đây ước lượng thời gian chạy từ số phép toán, để thấy phương án nào có lợi trong
 trường hợp nào. Gọi $t_b$ là thời gian đọc một phần tử và tính số bin, $t_u$ là thời gian một phép cộng
 thường vào ô đếm, $t_a(c)$ là thời gian một phép cộng nguyên tử khi mức tranh chấp là $c$, và $t_m$ là
 thời gian một phép cộng khi gộp. Bản tuần tự mất khoảng $N \cdot (t_b + t_u)$.
@@ -179,7 +175,7 @@ một phép cộng khi ô đếm nằm sẵn trong bộ đệm L2. Nếu các d�
   T_\text{V5} \approx \frac{N}{T}\,\bigl(2\,t_b + t_w + t_u^{\mathrm{L2}}\bigr)\label{ct:v5}
 \end{equation}
 
-Từ các công thức này, nhóm nêu năm dự đoán:
+Từ các công thức này, nhóm rút ra năm nhận xét:
 \begin{enumerate}
   \item Khi $N$ lớn hơn $T \cdot B$ nhiều lần, thời gian khởi tạo và gộp không đáng kể. V3 và V4 (cùng ý
         tưởng mảng cục bộ) nhanh hơn V0 và gần như không phụ thuộc phân phối dữ liệu.
@@ -193,6 +189,6 @@ Từ các công thức này, nhóm nêu năm dự đoán:
         ít dải, công thức~\eqref{ct:v5} không còn đúng vì một luồng phải đếm gần hết $N$ phần tử.
 \end{enumerate}
 
-Mô hình có một điểm đơn giản hóa cần nhớ: nó coi $t_u$ là hằng số. Thực tế một phép cộng nhanh hay chậm
+Cách ước lượng này có một điểm đơn giản hóa cần nhớ: nó coi $t_u$ là hằng số. Thực tế một phép cộng nhanh hay chậm
 tùy ô đếm đang nằm ở bộ đệm L1, L2, L3 hay ở bộ nhớ chính. Mục~\ref{muc:tungpha} sẽ cho thấy đây là chỗ
-mô hình lệch nhiều nhất so với số đo, và cũng là chỗ V5 tìm cách khắc phục.
+ước lượng lệch nhiều nhất so với số đo, và cũng là chỗ V5 tìm cách khắc phục.

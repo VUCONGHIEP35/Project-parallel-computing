@@ -83,3 +83,45 @@
 - Chỉnh sửa của nhóm: Tự rút gọn dòng giới thiệu đầu file
 - Kiểm chứng: Tự chạy `make test`, `make debug`: đạt; chạy thẳng `OMP_NUM_THREADS=8 ./build/release/tests/test_hist` (không nâng stack): mọi dòng V4 đạt, kể cả bins = 2^20
 - Commit/issue liên quan:
+
+### B13
+- Thời gian: 2026-12-06
+- Người sử dụng: Hiệp
+- Công cụ/mô hình: Claude Code (Anthropic), Claude Opus 5.5, trong VS Code
+- Mục đích: Tìm hiểu cách xử lý khi số bin lớn (các mảng cục bộ của V3, V4 không còn vừa bộ nhớ đệm) và hỗ trợ cài đặt V5 `hist_partition`
+- Prompt hoặc tóm tắt prompt: (tóm tắt) tìm hiểu những phương pháp xử lý khi số bin quá lớn; (nguyên văn) "đoạn đầu đếm dữ liệu vào các khối bin thì khác gì việc ta tính trực tiếp dữ liệu đó thuộc vào bin nào luôn nhỉ"; "ngưỡng của V5 là gì"; "sửa luôn rồi soạn E8 giúp mình"
+- Kết quả:
+  - Tìm hiểu: AI đề xuất và giải thích cách dồn dữ liệu theo dải bin trước khi đếm, gồm bốn bước (đếm theo dải, quét tiền tố, dồn dữ liệu, đếm từng dải), giống một lượt của radix sort; mỗi dải vừa L2 và chỉ do một luồng ghi nên không cần gộp. Thuật toán ghép từ các kỹ thuật đã có, không phải ý tưởng mới
+  - Cài đặt: AI viết `src/hist/hist_partition.c`, chọn ngưỡng chuyển sang V3b (B ≤ 65.536) theo kết quả đo thử; thêm V5 vào `include/hist.h`, `apps/hist_bench.c`, `tests/test_hist.c`, `tests/run_tests.sh`; thí nghiệm E8, E8K trong `scripts/run_hist.sh`
+- Phần đã sử dụng: Dùng bản AI viết, đã đưa vào commit bên dưới
+- Chỉnh sửa của nhóm: Không sửa mã. Hiệp yêu cầu tìm phương án có tính thuật toán hơn V1–V4, hỏi lại từng bước để hiểu thuật toán, và chỉ ra AI nhầm máy đo chính (lô đo chính thức chạy trên máy của Huy)
+- Kiểm chứng: AI chạy `make test`: 18 đạt, 0 trượt, chạy lại với ASan/UBSan cũng 18 đạt; đo thử trên máy của Hiệp, cả 200 dòng ok = 1. `test_hist` so từng bin của V5 với V0, gồm số bin lẻ, n = 0, 1, 5, 40, NaN và vô cùng; `run_tests.sh` chạy thêm với `HIST_PART_SHIFT=6` ở 1 và 4 luồng. Huy (C) đo E8, E8K trên máy đo chính, mọi dòng đều có ok = 1
+- Commit/issue liên quan: e94886b, PR #49
+
+### B14
+- Thời gian: 2026-12-25
+- Người sử dụng: Hiệp
+- Công cụ/mô hình: Claude Code (Anthropic), Claude Opus 5.6, trong VS Code
+- Mục đích: Tìm hiểu cách xử lý khi tệp dữ liệu lớn hơn bộ nhớ và hỗ trợ cài đặt V6 `hist_file`
+- Prompt hoặc tóm tắt prompt: (tóm tắt) khi dữ liệu lớn, việc ghi vào RAM có vấn đề, xử lý bằng cách mỗi luồng chỉ đọc và đếm khối dữ liệu của mình, đếm xong mới nạp khối tiếp theo vào RAM, mỗi luồng phụ trách là tuần tự phải không; cài bản V6: mỗi luồng tự nạp từng khối từ tệp vào RAM rồi đếm, với một histogram cục bộ cho mỗi luồng
+- Kết quả:
+  - Tìm hiểu: AI giải thích cách đọc và đếm theo khối, ba mức song song (chỉ đếm, đọc gối đầu, cả đọc lẫn đếm), và phân biệt tranh chấp khi ghi mảng đếm với giới hạn tốc độ của ổ đĩa
+  - Cài đặt: AI viết `src/hist/hist_file.c` theo mức thứ ba (mỗi luồng tự đọc và đếm khối của mình, gộp một lần ở cuối), `tests/test_hist_file.c`, phần đọc tệp lớn trong `src/common/io_bin.c`, chế độ đo V6 trong `apps/hist_bench.c` và chế độ sinh tệp lớn hơn RAM trong `apps/gen_data.c`
+- Phần đã sử dụng: Dùng bản AI viết, đã đưa vào commit bên dưới
+- Chỉnh sửa của nhóm: Không sửa mã. Hiệp đặt câu hỏi báo cáo đã nói cách xử lý khi dữ liệu lớn chưa, hỏi tiếp về khả năng song song hóa cách đọc theo khối và về tranh chấp giữa các luồng, rồi mới yêu cầu cài đặt
+- Kiểm chứng: AI chạy `make test` trên WSL: 22 đạt, 0 trượt; `make debug` (ASan/UBSan): đạt; biên dịch và chạy kiểm thử trên Windows: đạt. Đếm tệp 10^9 phần tử, mọi lần đo khớp từng bin với V0. Chưa chạy ThreadSanitizer cho V6
+- Commit/issue liên quan: e6eaaf9, PR #54
+
+### B15
+- Thời gian: 2026-12-25 và 2026-12-27
+- Người sử dụng: Hiệp
+- Công cụ/mô hình: Claude Code (Anthropic), Claude Opus 5.6, trong VS Code
+- Mục đích: Đo V6 (E9, E9K) và viết, chỉnh sửa báo cáo
+- Prompt hoặc tóm tắt prompt: (tóm tắt) điền kết quả đo vào báo cáo, viết rõ cấu hình đo; tên các phương án cài đặt cần đặt lại để người đọc nắm bắt được nội dung ngay khi không có ngữ cảnh
+- Kết quả:
+  - 25/12: AI viết `scripts/run_e9.ps1`, chạy đo E9, E9K trên máy của Hiệp, viết mục 3.7 và 5.8 của báo cáo
+  - 27/12: AI vẽ lại Hình 3.1 (`bao_cao/so_do/hinh_3_1.tex`), sửa mục 5.2, 5.9, phần tóm tắt và chương 7, đổi tên một số chương, mục, kẻ kín các bảng, gộp bản mục 5.7 của Hiệp vào bản của Hiếu, lập `CONTRIBUTIONS.md`
+- Phần đã sử dụng: Dùng các phần trên trong báo cáo
+- Chỉnh sửa của nhóm: Hiệp yêu cầu bỏ mục bố cục và đoạn dẫn đầu chương, tự đặt tên mục 1.2 và 5.7, chọn tên chương 5, yêu cầu đổi các tên mục thiếu ngữ cảnh
+- Kiểm chứng: 42 lần đo E9 và 35 lần đo E9K đều khớp từng bin với V0; so lại nội dung 28 bảng trước và sau khi kẻ lại, số liệu không đổi; báo cáo biên dịch không có lỗi
+- Commit/issue liên quan: e6eaaf9 (PR #54), 5a8cf0f

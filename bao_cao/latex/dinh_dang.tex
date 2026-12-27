@@ -39,8 +39,8 @@
 \usepackage[a4paper,top=2cm,bottom=2cm,left=3.5cm,right=2.5cm,
             footskip=1.1cm]{geometry}
 
-% ---------- Đoạn văn: đều hai bên, không thụt đầu dòng, cách trước 3 pt ------
-\setlength{\parindent}{0pt}
+% ---------- Đoạn văn: đều hai bên, dòng đầu lùi vào 1 cm (khoảng một từ), cách trước 3 pt ------
+\setlength{\parindent}{1cm}
 \setlength{\parskip}{3pt plus 1pt}
 \usepackage{microtype}
 \usepackage{setspace}
@@ -132,19 +132,19 @@
   {\centering\bfseries\normalsize}{}{0pt}{CHƯƠNG \thechapter. #1}
 \titleformat{name=\chapter,numberless}[block]
   {\centering\bfseries\normalsize}{}{0pt}{#1}
-\titlespacing*{\chapter}{0pt}{0pt}{12pt}
+\titlespacing{\chapter}{0pt}{0pt}{12pt}
 
 % Heading 2: "1.1  Tên mục" — đậm, căn trái
 \titleformat{\section}[hang]
   {\bfseries\normalsize}{\thesection}{1em}{#1}
 \titleformat{name=\section,numberless}[hang]
   {\bfseries\normalsize}{}{0pt}{#1}
-\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titlespacing{\section}{0pt}{9pt}{3pt}
 
 % Heading 3: "1.1.1  Tên mục nhỏ" — đậm
 \titleformat{\subsection}[hang]
   {\bfseries\normalsize}{\thesubsection}{1em}{#1}
-\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing{\subsection}{0pt}{6pt}{3pt}
 
 % ---------- Mục lục, danh mục hình, danh mục bảng ----------
 \usepackage[titles]{tocloft}

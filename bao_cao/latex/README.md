@@ -24,17 +24,18 @@ Nếu máy không có Times New Roman (Linux, Overleaf), khung tự dùng TeX Gy
 | `chuong/c1_gioi_thieu.tex` | Ch. 1 Giới thiệu bài toán | A |
 | `chuong/c2_pcam.tex` | Ch. 2 PCAM (trừ 2.5) | B |
 | `chuong/c2_5_pcam_tich_vo_huong.tex` | 2.5 PCAM cho tích vô hướng | C |
-| `chuong/c3_cai_dat.tex` | Ch. 3 Cài đặt | B |
-| `chuong/c3_v5_chia_khoi.tex` | 3.6 Chia khối hai lượt: V5 | A |
+| `chuong/c3_cai_dat.tex` | Ch. 3 Cài đặt các phương án histogram | B |
+| `chuong/c3_v5_chia_khoi.tex` | 3.6 Dồn dữ liệu theo dải bin trước khi đếm (V5) | A |
 | `chuong/c4_moi_truong.tex` | Ch. 4 Môi trường và phương pháp đo | A |
 | `chuong/c5/c5_1_tang_toc.tex` | 5.1 Tăng tốc theo số luồng | C |
 | `chuong/c5/c5_2_so_bin.tex` | 5.2 Ảnh hưởng của số bin | B |
-| `chuong/c5/c5_3_phan_phoi.tex` | 5.3 Tranh chấp theo phân phối | A |
-| `chuong/c5/c5_4_tung_pha.tex` | 5.4 Thời gian theo từng pha | B |
+| `chuong/c5/c5_3_phan_phoi.tex` | 5.3 Ảnh hưởng của phân phối dữ liệu đến tranh chấp | A |
+| `chuong/c5/c5_4_tung_pha.tex` | 5.4 Thời gian khởi tạo, đếm và gộp | B |
 | `chuong/c5/c5_5_anh.tex` | 5.5 Ứng dụng: histogram ảnh | A |
-| `chuong/c5/c5_6_khoang_dem.tex` | 5.6 Tác dụng của khoảng đệm | B |
-| `chuong/c5/c5_chia_khoi.tex` | 5.7 Số bin rất lớn: V5 (E8) | A |
-| `chuong/c5/c5_7_tong_hop.tex` | 5.8 Tổng hợp và khuyến nghị | C |
+| `chuong/c5/c5_6_khoang_dem.tex` | 5.6 Tác dụng của khoảng đệm giữa các mảng đếm riêng | B |
+| `chuong/c5/c5_chia_khoi.tex` | 5.7 Xử lý khi số bin lớn (E8) | A, B |
+| `chuong/c5/c5_file_lon.tex` | 5.8 Tệp lớn hơn bộ nhớ trống: V6 (E9) | B |
+| `chuong/c5/c5_7_tong_hop.tex` | 5.9 Tổng hợp và khuyến nghị | C |
 | `chuong/c6_tich_vo_huong.tex` | Ch. 6 Tích vô hướng | C |
 | `chuong/c7_ket_luan.tex` | Ch. 7 Kết luận | C |
 | `phan_cuoi/tai_lieu_tham_khao.bib` | Tài liệu tham khảo | Cả nhóm thêm, C gom |
@@ -44,7 +45,7 @@ Nếu máy không có Times New Roman (Linux, Overleaf), khung tự dùng TeX Gy
 
 Chỉ người giữ khung sửa `dinh_dang.tex` (định dạng) và `main.tex` (thứ tự ghép).
 
-Tên mục đã đặt sẵn theo kế hoạch. Mỗi mục có một dòng `\ghichu{...}` (chữ nghiêng xám) ghi việc cần viết. Ghi chú để nguyên trong lúc viết. Trước khi nộp, đổi `\hienghichutrue` thành `\hienghichufalse` trong `main.tex` để ẩn tất cả.
+Tên mục đã đặt sẵn theo kế hoạch. Mỗi mục có một dòng `\ghichu{...}` (chữ nghiêng xám) ghi việc cần viết. Các ghi chú đang được ẩn bằng `\hienghichufalse` trong `main.tex`; muốn hiện lại thì đổi thành `\hienghichutrue`.
 
 Ô viền xám `\chotrong{...}` đánh dấu bảng chưa điền. Ô này **không ẩn** theo ghi chú, để không nộp nhầm bản còn thiếu. Điền bảng xong thì xóa dòng `\chotrong`.
 
@@ -55,13 +56,13 @@ Không chỉnh định dạng tay trong file chương.
 | Thành phần | Định dạng |
 |---|---|
 | Trang | A4. Lề trái 3,5 · phải 2,5 · trên 2 · dưới 2 cm. Bìa: trái 2,5 · phải 2 cm, giống file Word |
-| Nội dung | Times New Roman 13, đều hai bên, giãn dòng 1,1, cách trước 3 pt |
+| Nội dung | Times New Roman 13, đều hai bên, dòng đầu đoạn lùi vào 1 cm, giãn dòng 1,1, cách trước 3 pt |
 | Chương | `\chapter{TÊN IN HOA}` → "CHƯƠNG 1. TÊN", đậm, căn giữa, sang trang mới |
 | Mục | `\section{...}` → 1.1, `\subsection{...}` → 1.1.1. Không xuống cấp thứ 4 |
 | Chú thích | 12 pt, nghiêng. Hình chú thích ở dưới, bảng chú thích ở trên. Đánh số theo chương |
-| Bảng | 12 pt, giãn dòng 1,0 (tự áp dụng) |
+| Bảng | 12 pt, giãn dòng 1,0 (tự áp dụng). Kẻ kín: có khung ngoài và đường kẻ giữa các ô |
 | Mã nguồn | Consolas 10,5 trên nền xám nhạt, chú thích "Mã 3.1" |
-| Số trang | Giữa, cuối trang. Bìa không đánh số, phần mở đầu i, ii, iii, từ Chương 1 đánh 1, 2, 3 |
+| Số trang | Giữa, cuối trang. Bìa không đánh số, từ trang Tóm tắt đánh 1, 2, 3 liên tục đến hết |
 
 ## Mẫu dùng nhanh
 
@@ -73,19 +74,17 @@ Hình~\ref{hinh:tangtoc} cho thấy …
 \hinh[12cm]{ten_file.png}{Chú thích}{hinh:nhan}      % đổi độ rộng
 ```
 
-**Bảng** (chữ căn trái dùng `L{rộng}`, số căn phải dùng `R{rộng}`):
+**Bảng** (chữ căn trái dùng `L{rộng}`, số căn phải dùng `R{rộng}`; kẻ kín bằng `|` giữa các cột và `\hline` sau mỗi hàng):
 
 ```latex
 Bảng~\ref{bang:tiso} cho thấy …
 \begin{table}[htbp]
   \centering
   \caption{Tỉ số thời gian V3b / V4, E2, dữ liệu đều, N = $10^8$, 16 luồng}\label{bang:tiso}
-  \begin{tabular}{L{2cm}R{4.5cm}R{4.5cm}}
-    \toprule
-    \textbf{B} & \textbf{Trước khi sửa (01/12)} & \textbf{Sau khi sửa (03/12)} \\
-    \midrule
-    16  & 40,6 / 16,7 = 2,4 & 15,8 / 13,7 = 1,15 \\
-    \bottomrule
+  \begin{tabular}{|L{2cm}|R{4.5cm}|R{4.5cm}|}
+    \hline
+    \textbf{B} & \textbf{Trước khi sửa (01/12)} & \textbf{Sau khi sửa (03/12)} \\ \hline
+    16  & 40,6 / 16,7 = 2,4 & 15,8 / 13,7 = 1,15 \\ \hline
   \end{tabular}
 \end{table}
 ```
