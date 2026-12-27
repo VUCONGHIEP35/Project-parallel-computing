@@ -52,6 +52,19 @@
 \newcommand{\thumuchinh}{{hinh/}{../so_do/}{../../results/figures/}}
 \expandafter\graphicspath\expandafter{\thumuchinh}
 \usepackage{float}
+% Trang chỉ có hình/bảng: đặt từ đầu trang thay vì canh giữa theo chiều dọc.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 4pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+% Cho phép hình/bảng chiếm nhiều chỗ hơn trên trang có chữ, để ít phải dồn sang trang riêng.
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
 \usepackage{booktabs,array,tabularx,multirow,longtable}
 \usepackage{etoolbox}
 % Chữ trong bảng: 12 pt, giãn dòng 1,0 (style "Bang" trong Word)
