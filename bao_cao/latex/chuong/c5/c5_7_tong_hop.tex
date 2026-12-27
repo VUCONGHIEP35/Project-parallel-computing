@@ -1,11 +1,45 @@
 % Mục 5.7 Tổng hợp và khuyến nghị — Người viết: C – Huy · 0,5 trang
 \section{Tổng hợp và khuyến nghị}\label{muc:tonghop}
-\ghichu{[C – Huy · 0,5 trang] Bảng chọn phương án, đối chiếu với dự đoán ở mục~\ref{muc:chiphi}.
-Nội dung Bảng 5.2 có sẵn trong kế hoạch mục 5, nhưng chưa có V5:
-ở B từ 1.048.576 với dữ liệu đều, V5 nhanh hơn atomic (mục~\ref{muc:chiakhoi}).}
+
+Bảng~\ref{bang:chonphuongan} gom kết quả của các mục~\ref{muc:tangtoc}–\ref{muc:khoangdem} thành
+khuyến nghị chọn phương án histogram trên máy đo của nhóm.
 
 \begin{table}[htbp]
-  \caption{Chọn phương án theo số bin và kích thước dữ liệu}\label{bang:chonphuongan}
-  \chotrong{Bảng 5.2 — điền nội dung}
+  \centering
+  \caption{Chọn phương án histogram theo tình huống (máy đo của nhóm, 16 luồng)}\label{bang:chonphuongan}
+  \begin{tabular}{L{4.3cm}L{5.4cm}L{3.5cm}}
+    \toprule
+    \textbf{Tình huống} & \textbf{Nên dùng} & \textbf{Căn cứ} \\
+    \midrule
+    B ≤ 65.536, mọi phân phối đã đo
+      & V4, hoặc V3b nếu cần đo riêng từng pha & E1, E2, E3 \\
+    B = 1.048.576, N = $10^8$, dữ liệu đều
+      & V1 (atomic), nhanh khoảng 1,8 lần (128~ms so với 224~ms của V0)
+      & E2. Chưa đo dữ liệu lệch ở B này, không suy rộng \\
+    B = 1.048.576, N ≤ $10^7$
+      & V0 hoặc V1; song song gần như không có lợi & E2 \\
+    Định dùng hết 22 luồng logic
+      & Giảm số luồng; trên máy này 16 luồng là ổn định & E1, E5, E6 \\
+    V2 (critical) & Không dùng & E1 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
+\textbf{Bổ sung.} Với N = $10^7$ và B = 1.048.576, V0 nhanh nhất (20,7~ms, so với 24,5~ms của atomic
+và 32,1~ms của V3b). Với N = $10^6$, atomic nhanh hơn V0 (2,8~ms so với 3,8~ms), nhưng cả hai chỉ mất
+vài mili giây. Vì vậy nhóm không xếp hạng hai phương án này mà chỉ kết luận rằng song song hóa không
+mang lại lợi ích đáng kể ở vùng này.
+
+Ở B = 65.536 với dữ liệu đều, V3b và V4 chênh nhau dưới 20\% ở cả hai lô (E2: 31,1 và 35,7~ms; E3:
+32,1 và 30,2~ms), nên nhóm coi là tương đương và bảng ghi cả hai. Riêng khi mọi phần tử rơi vào một
+bin, V3b nhanh hơn rõ (20,9 so với 35,0~ms, E3).
+
+Điểm giao giữa V4 và atomic nằm đâu đó giữa B = 65.536 và B = 1.048.576. Nhóm không có số đo ở giữa
+hai mức này nên không chỉ ra được ngưỡng chính xác.
+
+\textbf{Đối chiếu với mô hình chi phí ở mục~\ref{muc:chiphi}.} Mô hình dự đoán đúng hai xu hướng:
+chi phí của atomic tăng theo mức tranh chấp (E3: dữ liệu càng dồn vào ít bin, atomic càng chậm), và
+phương án mảng cục bộ bất lợi khi B lớn vì phải khởi tạo và gộp T·B bộ đếm (E2). Tuy nhiên E4 cho thấy
+nguyên nhân chính ở B lớn không nằm ở pha gộp: gộp song song chỉ mất 3,2~ms, trong khi pha đếm mất
+203--215~ms vì 128~MiB mảng cục bộ không vừa bộ nhớ đệm. Mô hình chỉ đếm số phép toán, không tính đến
+bộ nhớ đệm, nên dự đoán thấp chi phí pha đếm ở B lớn.

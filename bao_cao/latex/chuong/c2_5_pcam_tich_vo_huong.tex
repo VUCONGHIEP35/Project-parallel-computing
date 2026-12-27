@@ -3,5 +3,106 @@
 %  (được \input từ c2_pcam.tex)
 % =====================================================================
 \section{PCAM cho tích vô hướng}\label{muc:pcamdot}
-\ghichu{[C – Huy] Cùng khung 4 bước, chỉ một biến tổng, dùng \texttt{reduction}.}
 
+% "mục 1.3" = \section{Bài chung: tích vô hướng} trong c1_gioi_thieu.tex. Mục đó chưa có \label;
+% khi A thêm nhãn (ví dụ \label{muc:baichung}) thì đổi "mục 1.3" thành mục~\ref{muc:baichung}.
+Nhóm thiết kế theo bốn bước PCAM cho bài chung tích vô hướng (mục 1.3):
+% Không đánh số: công thức (2.1)–(2.3) của mô hình chi phí ở mục 2.6 (B – Hiệp) giữ nguyên số.
+\[
+  s = \sum_{i=0}^{N-1} a[i]\cdot b[i]
+\]
+Đầu vào là hai vector N số thực, đầu ra là một số. Mục tiêu của bước thiết kế là chọn cách chia
+việc, chỉ ra điểm nghẽn có thể gặp, từ đó đề ra các phương án cần thử và dự đoán kết quả để kiểm
+tra ở Chương~\ref{chuong:tichvohuong}.
+
+
+\subsection{Phân hoạch}\label{muc:dotphanhoach}
+
+Bài toán gồm N phép nhân và N − 1 phép cộng. Nhóm chia theo dữ liệu vào: mỗi chỉ số $i$ là một tác
+vụ, tính tích $a[i]\cdot b[i]$ và đóng góp tích đó vào $s$. Ta được N tác vụ.
+
+Các phép nhân hoàn toàn độc lập với nhau; ràng buộc duy nhất giữa các tác vụ là phép cộng vào $s$.
+Vì phép cộng có tính giao hoán và kết hợp, các tích có thể được cộng theo thứ tự bất kỳ: cộng từng
+nhóm trước rồi cộng các nhóm lại. Đây là cơ sở cho bước gộp tác vụ. Với số thực trên máy tính, đổi
+thứ tự cộng làm kết quả lệch ở chữ số cuối. Để lệch này nhỏ, nhóm quyết định cộng dồn với độ chính
+xác cao hơn độ chính xác của dữ liệu vào: dữ liệu là \texttt{float}, tổng được cộng dồn bằng
+\texttt{double}.
+
+
+\subsection{Truyền thông}\label{muc:dottruyenthong}
+
+Có ba loại truyền thông giữa các tác vụ:
+\begin{itemize}
+  \item Đọc. Tác vụ $i$ chỉ đọc $a[i]$ và $b[i]$, không đọc chung dữ liệu với tác vụ nào khác, nên
+        không cần đồng bộ. Mỗi phần tử của hai vector được đọc đúng một lần.
+  \item Cập nhật. Nếu mọi tác vụ cộng thẳng vào một biến $s$ chung, sẽ có N lần ghi vào cùng một ô
+        nhớ. Để không mất lần cộng nào, các lần ghi phải được đồng bộ, tức tại mỗi thời điểm chỉ một
+        tác vụ được ghi. Đây là mức tranh chấp cao nhất có thể: N tác vụ cùng giành một ô nhớ duy
+        nhất.
+  \item Gộp. Để tránh N lần ghi chung, mỗi nhóm tác vụ cộng vào một tổng riêng, cuối cùng mới cộng
+        các tổng riêng thành $s$. Số lần ghi vào ô chung giảm từ N xuống bằng số nhóm.
+\end{itemize}
+
+Cách đặt các tổng riêng trong bộ nhớ cũng ảnh hưởng đến truyền thông. Các lõi trao đổi dữ liệu theo
+từng dòng đệm 64 byte. Nếu các tổng riêng nằm sát nhau trong một mảng chung và được ghi ở mỗi bước,
+nhiều luồng sẽ ghi vào cùng một dòng đệm dù mỗi luồng chỉ ghi ô của mình, nên dòng đệm bị chuyển qua
+lại giữa các lõi. Hiện tượng này gọi là chia sẻ giả (false sharing).
+
+
+\subsection{Gộp tác vụ}\label{muc:dotgop}
+
+Mỗi tác vụ chỉ có một phép nhân và một phép cộng, quá nhỏ so với chi phí quản lý một tác vụ. Nhóm
+gộp N tác vụ thành T khối, với T là số luồng, mỗi khối khoảng N/T phần tử.
+
+Nhóm chọn khối liên tục thay vì chia xen kẽ (phần tử $i$ cho luồng $i \bmod T$). Với khối liên tục,
+mỗi luồng đọc một vùng nhớ liền nhau, dùng hết mọi phần tử trong mỗi dòng đệm nạp vào và thuận lợi
+cho bộ nạp trước của phần cứng. Với chia xen kẽ, mỗi dòng đệm chứa phần tử của nhiều luồng khác nhau,
+nên cùng một dòng bị nạp vào nhiều lõi, lãng phí băng thông bộ nhớ.
+
+Sau khi gộp, mỗi luồng tính tổng riêng trên khối của mình, rồi T tổng riêng được cộng lại. Pha gộp
+này chỉ có T phép cộng, rất nhỏ so với N, nên có thể do một luồng làm mà không đáng kể. Đây là thiết
+kế chính của nhóm.
+
+
+\subsection{Ánh xạ}\label{muc:dotanhxa}
+
+Mỗi khối giao cho một luồng. Các khối có kích thước bằng nhau và mỗi phần tử tốn cùng một lượng công
+việc, nên việc được chia cố định ngay từ đầu (lập lịch tĩnh), không cần phân việc lại trong lúc
+chạy. Mỗi luồng được gắn cố định vào một lõi mà WSL2 cung cấp để không bị chuyển giữa các lõi khi đang
+chạy; tuy vậy, WSL2 không cho chọn luồng nào chạy trên P-core, luồng nào chạy trên E-core
+(mục~\ref{muc:hanchedo}). Máy đo có CPU lai, các lõi có tốc độ khác nhau, nên chia đều có thể làm
+luồng trên lõi chậm về sau cùng. Nhóm chấp nhận điều này để giữ thiết kế đơn giản và ghi nhận như một
+hạn chế.
+
+
+\subsection{Phương án cần thử và dự đoán}\label{muc:dotcanthu}
+
+Từ bốn bước trên, nhóm đề ra các phương án sau. Ngoài phương án chính, các phương án còn lại dùng để
+kiểm chứng từng nhận định trong thiết kế:
+\begin{itemize}
+  \item Phương án tuần tự: mốc so sánh và đáp án đối chiếu.
+  \item Phương án chính: khối liên tục, tổng riêng giữ tại chỗ trong mỗi luồng, gộp ở cuối
+        (mục~\ref{muc:dotgop}).
+  \item Tổng riêng ghi vào bộ nhớ chung ở mỗi bước, với hai cách bố trí: các tổng riêng nằm sát
+        nhau, và mỗi tổng riêng chiếm trọn một dòng đệm. Hai cách chỉ khác nhau ở bố trí, nên chênh
+        lệch giữa chúng đo được tác hại của chia sẻ giả nêu ở mục~\ref{muc:dottruyenthong}.
+  \item Cập nhật trực tiếp vào một biến chung có đồng bộ: cách làm không gộp ở
+        mục~\ref{muc:dottruyenthong}, để đo mức tranh chấp cực đoan.
+  \item Phương án chính kết hợp vector hóa: vì thứ tự cộng được phép thay đổi
+        (mục~\ref{muc:dotphanhoach}), mỗi lõi có thể xử lý nhiều phần tử trong một lệnh.
+\end{itemize}
+
+Từ phân tích trên, nhóm dự đoán:
+\begin{itemize}
+  \item Với N lớn, phương án chính bị giới hạn bởi tốc độ đọc bộ nhớ chứ không phải tốc độ tính: mỗi
+        phần tử chỉ có một phép nhân và một phép cộng cho 8 byte đọc vào (hai số \texttt{float}), nên
+        tăng tốc sẽ dừng lại trước khi đạt bằng số luồng.
+  \item Cập nhật trực tiếp có đồng bộ chậm hơn cả bản tuần tự, vì N lần ghi phải lần lượt đi qua một
+        ô nhớ.
+  \item Khi tổng riêng được ghi ra bộ nhớ ở mỗi bước, cách bố trí sát nhau chậm hơn cách mỗi tổng
+        riêng chiếm một dòng đệm, do chia sẻ giả.
+  \item Vector hóa có lợi rõ khi dữ liệu nằm trong bộ nhớ đệm, nhưng lợi ích giảm khi tốc độ đọc bộ
+        nhớ đã là giới hạn.
+\end{itemize}
+Chương~\ref{chuong:tichvohuong} kiểm tra các dự đoán này: dự đoán thứ nhất ở mục~\ref{muc:bangthong},
+dự đoán thứ hai và thứ ba ở mục~\ref{muc:dotchiase}, dự đoán thứ tư ở mục~\ref{muc:vectorhoa}.
