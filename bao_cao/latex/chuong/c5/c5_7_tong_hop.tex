@@ -8,24 +8,22 @@ khuyến nghị chọn phương án histogram.
 \begin{table}[htbp]
   \centering
   \caption{Chọn phương án histogram theo tình huống (máy đo chính, 16 luồng; riêng V6 đo trên máy của B)}\label{bang:chonphuongan}
-  \begin{tabular}{L{4.3cm}L{6.6cm}L{2.3cm}}
-    \toprule
-    \textbf{Tình huống} & \textbf{Nên dùng} & \textbf{Căn cứ} \\
-    \midrule
+  \begin{tabular}{|L{4.3cm}|L{6.6cm}|L{2.3cm}|}
+    \hline
+    \textbf{Tình huống} & \textbf{Nên dùng} & \textbf{Căn cứ} \\ \hline
     B ≤ 262.144, mọi phân phối đã đo
-      & V4, hoặc V3b nếu cần đo riêng từng pha & E1, E2, E3, E8 \\
+      & V4, hoặc V3b nếu cần đo riêng từng pha & E1, E2, E3, E8 \\ \hline
     B ≥ 1.048.576, N ≥ $10^7$, dữ liệu đều
-      & V5. Với B = 1.048.576 và N = $10^8$: 101~ms, so với 140~ms của V1 và 241~ms của V0 & E8 \\
+      & V5. Với B = 1.048.576 và N = $10^8$: 101~ms, so với 140~ms của V1 và 241~ms của V0 & E8 \\ \hline
     B ≥ 1.048.576, N = $10^8$, dữ liệu lệch mạnh hoặc chưa biết trước
-      & V3b. Với B = 1.048.576 và Zipf 1,5: 63~ms, so với 198~ms của V5 & E8 \\
+      & V3b. Với B = 1.048.576 và Zipf 1,5: 63~ms, so với 198~ms của V5 & E8 \\ \hline
     B = 1.048.576, N = $10^6$
-      & V0 hoặc V1; cả hai chỉ mất vài mili giây (chưa đo V5) & E2 \\
+      & V0 hoặc V1; cả hai chỉ mất vài mili giây (chưa đo V5) & E2 \\ \hline
     Tệp lớn hơn bộ nhớ trống
-      & V6, khoảng 8 luồng, khối từ 1 đến 4~MiB & E9 \\
+      & V6, khoảng 8 luồng, khối từ 1 đến 4~MiB & E9 \\ \hline
     Định dùng hết 22 luồng logic
-      & Giảm số luồng; trên máy đo chính 16 luồng là ổn định & E1, E5, E6 \\
-    V2 (critical) & Không dùng & E1 \\
-    \bottomrule
+      & Giảm số luồng; trên máy đo chính 16 luồng là ổn định & E1, E5, E6 \\ \hline
+    V2 (critical) & Không dùng & E1 \\ \hline
   \end{tabular}
 \end{table}
 
@@ -38,7 +36,7 @@ nhanh hơn rõ (20,9 so với 35,0~ms).
 với 142,5~ms) nhưng đã chậm hơn ở B = 1.048.576 (234,6 so với 139,8~ms). V5 cũng bắt đầu vượt V3b và V4 trong
 khoảng này. Nhóm không có số đo giữa hai mức B đó nên không chỉ ra được ngưỡng chính xác.
 
-\textbf{Khi số bin rất lớn, phải xét cả phân phối lẫn N.} Trong các phương án V0–V4, atomic nhanh nhất ở
+\textbf{Khi số bin lớn, phải xét cả phân phối lẫn N.} Trong các phương án V0–V4, atomic nhanh nhất ở
 B = 1.048.576 với N = $10^8$ và dữ liệu đều, nhưng V5 nhanh hơn nó 1,4 lần. Atomic cũng không an toàn khi dữ
 liệu lệch: với Zipf 1,5 nó mất 1.458~ms, chậm hơn cả V0. Ranh giới giữa V5 và V3b thì thay đổi theo N. Với
 Zipf 1,1 và B = 1.048.576, hai phương án tương đương ở N = $10^8$ (133,7 và 121,6~ms), còn ở N = $10^7$ thì
@@ -49,9 +47,9 @@ lẫn E8. V1 chậm hơn V0 ở E2 (24,5 so với 20,7~ms) nhưng nhanh hơn ở
 xếp hạng hai phương án này. Chỉ V5 nhanh hơn rõ rệt: 8,4~ms ở E8. Với N = $10^6$, V1 mất 2,8~ms và V0 mất
 3,8~ms (E2); mức chênh chỉ một mili giây nên song song hóa không mang lại lợi ích đáng kể.
 
-\textbf{Đối chiếu với mô hình chi phí ở mục~\ref{muc:chiphi}.} Mô hình dự đoán đúng hai xu hướng:
+\textbf{Đối chiếu với ước lượng thời gian ở mục~\ref{muc:chiphi}.} Các công thức cho đúng hai xu hướng:
 chi phí của atomic tăng theo mức tranh chấp (E3: dữ liệu càng dồn vào ít bin, atomic càng chậm), và
 phương án mảng cục bộ bất lợi khi B lớn vì phải khởi tạo và gộp T·B bộ đếm (E2). Tuy nhiên E4 cho thấy
 nguyên nhân chính ở B lớn không nằm ở pha gộp: gộp song song chỉ mất 3,2~ms, trong khi pha đếm mất
-203--215~ms vì 128~MiB mảng cục bộ không vừa bộ nhớ đệm. Mô hình chỉ đếm số phép toán, không tính đến
-bộ nhớ đệm, nên dự đoán thấp chi phí pha đếm ở B lớn.
+203--215~ms vì 128~MiB mảng cục bộ không vừa bộ nhớ đệm. Các công thức chỉ đếm số phép toán, không tính đến
+bộ nhớ đệm, nên ước lượng thấp thời gian pha đếm ở B lớn.

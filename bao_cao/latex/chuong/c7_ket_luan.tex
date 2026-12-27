@@ -9,7 +9,7 @@
 Nhóm đã thiết kế theo PCAM, cài đặt và kiểm thử tám phương án histogram (V0–V6, trong đó V3 có hai bản) và
 bảy phương án tích vô hướng trên OpenMP, rồi thực hiện chín thí nghiệm E1–E9. Các kết quả chính:
 \begin{itemize}
-  \item \textbf{Mảng cục bộ thắng đồng bộ trực tiếp.} Với N = $10^8$, B = 256, dữ liệu đều, V4 nhanh
+  \item \textbf{Mảng cục bộ thắng cách đồng bộ từng lần ghi vào mảng chung.} Với N = $10^8$, B = 256, dữ liệu đều, V4 nhanh
         8,9 lần ở 16 luồng; V3a, V3b tương đương. Atomic chỉ đạt 0,19 lần và critical 0,006 lần, tức
         chậm hơn bản tuần tự.
   \item \textbf{Số bin quyết định phương án.} Ở B = 1.048.576 và N = $10^8$, các mảng cục bộ cần

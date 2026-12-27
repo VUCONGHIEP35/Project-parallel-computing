@@ -16,25 +16,23 @@ mục~\ref{muc:dotcanthu}; phương án chính được cài theo hai cách (D1 
 \begin{table}[htbp]
   \centering
   \caption{Các phương án tính tích vô hướng}\label{bang:dotphuongan}
-  \begin{tabular}{L{0.9cm}L{3.9cm}L{4.1cm}L{4.3cm}}
-    \toprule
-    \textbf{Mã} & \textbf{Tên hàm} & \textbf{Ý tưởng} & \textbf{Cài đặt chính} \\
-    \midrule
+  \begin{tabular}{|L{0.9cm}|L{3.9cm}|L{4.1cm}|L{4.3cm}|}
+    \hline
+    \textbf{Mã} & \textbf{Tên hàm} & \textbf{Ý tưởng} & \textbf{Cài đặt chính} \\ \hline
     D0  & \texttt{dot\_seq}         & Tuần tự; mốc so sánh, đáp án đối chiếu
-        & Một vòng lặp, không song song \\
+        & Một vòng lặp, không song song \\ \hline
     D1  & \texttt{dot\_reduce}      & Phương án chính
-        & \texttt{parallel for}, \texttt{reduction(+:s)}, \texttt{schedule(static)} \\
+        & \texttt{parallel for}, \texttt{reduction(+:s)}, \texttt{schedule(static)} \\ \hline
     D2  & \texttt{dot\_partial}     & Phương án chính, tự chia khối và tự gộp để đối chiếu với D1
-        & \texttt{parallel}; tổng riêng là biến cục bộ, ghi ra mảng (đệm 64 byte) một lần, một luồng gộp \\
+        & \texttt{parallel}; tổng riêng là biến cục bộ, ghi ra mảng (đệm 64 byte) một lần, một luồng gộp \\ \hline
     D3  & \texttt{dot\_partial\_fs}  & Tổng riêng ghi vào bộ nhớ chung ở mỗi bước, các ô nằm sát nhau
-        & Con trỏ \texttt{volatile} tới mảng tổng riêng, 8 byte mỗi ô \\
+        & Con trỏ \texttt{volatile} tới mảng tổng riêng, 8 byte mỗi ô \\ \hline
     D3b & \texttt{dot\_partial\_pad} & Như D3, nhưng mỗi tổng riêng chiếm trọn một dòng đệm
-        & Như D3, mỗi ô 64 byte \\
+        & Như D3, mỗi ô 64 byte \\ \hline
     D4  & \texttt{dot\_atomic}      & Cập nhật trực tiếp vào biến chung có đồng bộ
-        & \texttt{parallel for}, \texttt{atomic} cho mỗi phép cộng \\
+        & \texttt{parallel for}, \texttt{atomic} cho mỗi phép cộng \\ \hline
     D5  & \texttt{dot\_simd}        & Phương án chính kết hợp vector hóa
-        & \texttt{parallel for simd}, \texttt{reduction(+:s)} \\
-    \bottomrule
+        & \texttt{parallel for simd}, \texttt{reduction(+:s)} \\ \hline
   \end{tabular}
 \end{table}
 
@@ -109,12 +107,10 @@ và tự gộp không nhanh hơn, cũng không chậm hơn để OpenMP làm.
 \begin{table}[htbp]
   \centering
   \caption{Băng thông đọc của D1 theo số luồng, N = $10^8$, theo công thức (\ref{ct:bangthong})}\label{bang:bangthong}
-  \begin{tabular}{L{4.0cm}*{7}{R{1.0cm}}}
-    \toprule
-    \textbf{Số luồng} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{8} & \textbf{16} & \textbf{20} & \textbf{22} \\
-    \midrule
-    Băng thông (GB/s) & 12,2 & 21,0 & 37,6 & 48,1 & 60,3 & 62,9 & 45,7 \\
-    \bottomrule
+  \begin{tabular}{|L{4.0cm}|R{1.0cm}|R{1.0cm}|R{1.0cm}|R{1.0cm}|R{1.0cm}|R{1.0cm}|R{1.0cm}|}
+    \hline
+    \textbf{Số luồng} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{8} & \textbf{16} & \textbf{20} & \textbf{22} \\ \hline
+    Băng thông (GB/s) & 12,2 & 21,0 & 37,6 & 48,1 & 60,3 & 62,9 & 45,7 \\ \hline
   \end{tabular}
 \end{table}
 
@@ -212,14 +208,12 @@ lần đo.
 \begin{table}[H]
   \centering
   \caption{Sai số tương đối lớn nhất so với D0, E6}\label{bang:saiso}
-  \begin{tabular}{L{1.6cm}R{2.6cm}@{\hspace{1.2cm}}L{1.6cm}R{2.6cm}}
-    \toprule
-    \textbf{N} & \textbf{Sai số} & \textbf{N} & \textbf{Sai số} \\
-    \midrule
-    $10^{4}$       & $8{,}3\cdot10^{-15}$ & $10^{6}$ & $4{,}0\cdot10^{-14}$ \\
-    $10^{5}$       & $2{,}0\cdot10^{-14}$ & $10^{7}$ & $2{,}3\cdot10^{-13}$ \\
-    $3\cdot10^{5}$ & $3{,}9\cdot10^{-14}$ & $10^{8}$ & $9{,}2\cdot10^{-13}$ \\
-    \bottomrule
+  \begin{tabular}{|L{1.6cm}|R{2.6cm}|L{1.6cm}|R{2.6cm}|}
+    \hline
+    \textbf{N} & \textbf{Sai số} & \textbf{N} & \textbf{Sai số} \\ \hline
+    $10^{4}$       & $8{,}3\cdot10^{-15}$ & $10^{6}$ & $4{,}0\cdot10^{-14}$ \\ \hline
+    $10^{5}$       & $2{,}0\cdot10^{-14}$ & $10^{7}$ & $2{,}3\cdot10^{-13}$ \\ \hline
+    $3\cdot10^{5}$ & $3{,}9\cdot10^{-14}$ & $10^{8}$ & $9{,}2\cdot10^{-13}$ \\ \hline
   \end{tabular}
 \end{table}
 

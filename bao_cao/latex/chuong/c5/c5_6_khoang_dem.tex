@@ -1,5 +1,5 @@
 % Mục 5.6 Tác dụng của khoảng đệm (E7) — Người viết: B – Hiệp · 1,5 trang
-\section{Tác dụng của khoảng đệm}\label{muc:khoangdem}
+\section{Tác dụng của khoảng đệm giữa các mảng đếm riêng}\label{muc:khoangdem}
 
 \textbf{Câu hỏi.} Khoảng đệm giữa các mảng cục bộ (mục~\ref{muc:chiasegia}) có thật sự cần không, và
 đệm đủ một dòng 64 byte đã đủ chưa?
@@ -31,13 +31,11 @@ rồi đưa thay đổi này vào V3a và V3b và đo lại ngày 03/12. Bảng~
 \begin{table}[htbp]
   \centering
   \caption{Tỉ số thời gian V3b / V4, E2, dữ liệu đều, N = $10^8$, 16 luồng}\label{bang:tiso}
-  \begin{tabular}{L{2cm}R{4.5cm}R{4.5cm}}
-    \toprule
-    \textbf{B} & \textbf{Trước khi sửa (01/12)} & \textbf{Sau khi sửa (03/12)} \\
-    \midrule
-    16  & 40,6 / 16,7 = 2,4 & 15,8 / 13,7 = 1,15 \\
-    256 & 17,2 / 15,1 = 1,1 & 15,7 / 14,4 = 1,1 \\
-    \bottomrule
+  \begin{tabular}{|L{2cm}|R{4.5cm}|R{4.5cm}|}
+    \hline
+    \textbf{B} & \textbf{Trước khi sửa (01/12)} & \textbf{Sau khi sửa (03/12)} \\ \hline
+    16  & 40,6 / 16,7 = 2,4 & 15,8 / 13,7 = 1,15 \\ \hline
+    256 & 17,2 / 15,1 = 1,1 & 15,7 / 14,4 = 1,1 \\ \hline
   \end{tabular}
 \end{table}
 

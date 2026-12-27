@@ -1,18 +1,15 @@
 % =====================================================================
 %  CHƯƠNG 3. CÀI ĐẶT — Người viết: B – Hiệp · khoảng 6 trang
 % =====================================================================
-\chapter{CÀI ĐẶT}\label{chuong:caidat}
-
-Chương này mô tả các phương án đã cài đặt cho bài toán đếm histogram, từ bản tuần tự đến các bản song
-song, và cách nhóm kiểm tra chúng cho kết quả đúng. Các đoạn mã được rút gọn từ mã nguồn: bỏ ép kiểu,
-phần đo thời gian và cấp phát bộ nhớ. Bản đầy đủ nằm trong thư mục \texttt{src/hist/}.
+\chapter{CÀI ĐẶT CÁC PHƯƠNG ÁN HISTOGRAM}\label{chuong:caidat}
 
 \section{Cấu trúc chương trình}\label{muc:cautruc}
 
 Chương trình viết bằng C11 và OpenMP. Thư mục \texttt{include/} chứa các khai báo dùng chung,
 \texttt{src/} chứa phần cài đặt, \texttt{apps/} chứa các chương trình đo và sinh dữ liệu,
 \texttt{tests/} chứa kiểm thử, \texttt{scripts/} và \texttt{analysis/} chứa các kịch bản chạy thí
-nghiệm, tính thống kê và vẽ hình.
+nghiệm, tính thống kê và vẽ hình. Các đoạn mã trong chương được rút gọn từ mã nguồn: bỏ ép kiểu, phần đo
+thời gian và cấp phát bộ nhớ. Bản đầy đủ nằm trong thư mục \texttt{src/hist/}.
 
 Các phương án histogram V0–V5 đều có cùng một chữ ký hàm, khai báo trong \texttt{include/hist.h}:
 \begin{lstlisting}
@@ -28,25 +25,23 @@ Bảng~\ref{bang:phuongan} liệt kê các phương án.
 \begin{table}[htbp]
   \centering
   \caption{Các phương án cài đặt histogram}\label{bang:phuongan}
-  \begin{tabular}{L{0.9cm}L{3.6cm}L{6.1cm}L{3.1cm}}
-    \toprule
-    \textbf{Mã} & \textbf{Hàm} & \textbf{Cách làm} & \textbf{Gộp kết quả} \\
-    \midrule
-    V0  & \texttt{hist\_seq}            & Một luồng đếm, là mốc so sánh và là đáp án & Không cần \\
-    V1  & \texttt{hist\_atomic}         & Dùng chung một mảng, mỗi phép cộng là một lệnh nguyên tử & Không cần \\
-    V2  & \texttt{hist\_critical}       & Dùng chung một mảng, mỗi lúc chỉ một luồng được cộng & Không cần \\
-    V3a & \texttt{hist\_local\_serial}   & Mỗi luồng một mảng cục bộ & Một luồng cộng \\
-    V3b & \texttt{hist\_local\_parmerge} & Mỗi luồng một mảng cục bộ & Song song theo bin \\
-    V4  & \texttt{hist\_omp\_reduce}     & Mệnh đề \texttt{reduction} trên mảng, OpenMP tự tạo mảng riêng & OpenMP tự gộp \\
-    V5  & \texttt{hist\_partition}      & Dồn dữ liệu theo dải bin, mỗi dải một luồng đếm; ít bin thì gọi V3b & Không cần \\
-    V6  & \texttt{hist\_file}           & Tệp lớn hơn bộ nhớ: mỗi luồng tự đọc từng khối của tệp rồi đếm vào mảng cục bộ & Song song theo bin \\
-    –   & \texttt{hist\_local\_nopad}    & Như V3b nhưng không có khoảng đệm, chỉ dùng làm đối chứng ở mục~\ref{muc:khoangdem} & Song song theo bin \\
-    \bottomrule
+  \begin{tabular}{|L{0.9cm}|L{4.85cm}|L{4.85cm}|L{2.6cm}|}
+    \hline
+    \textbf{Mã} & \textbf{Hàm} & \textbf{Cách làm} & \textbf{Gộp kết quả} \\ \hline
+    V0  & \texttt{hist\_seq}            & Một luồng đếm, là mốc so sánh và là đáp án & Không cần \\ \hline
+    V1  & \texttt{hist\_atomic}         & Dùng chung một mảng, mỗi phép cộng là một lệnh nguyên tử & Không cần \\ \hline
+    V2  & \texttt{hist\_critical}       & Dùng chung một mảng, mỗi lúc chỉ một luồng được cộng & Không cần \\ \hline
+    V3a & \texttt{hist\_local\_serial}   & Mỗi luồng một mảng cục bộ & Một luồng cộng \\ \hline
+    V3b & \texttt{hist\_local\_parmerge} & Mỗi luồng một mảng cục bộ & Song song theo bin \\ \hline
+    V4  & \texttt{hist\_omp\_reduce}     & Mệnh đề \texttt{reduction} trên mảng, OpenMP tự tạo mảng riêng & OpenMP tự gộp \\ \hline
+    V5  & \texttt{hist\_partition}      & Dồn dữ liệu theo dải bin, mỗi dải một luồng đếm; ít bin thì gọi V3b & Không cần \\ \hline
+    V6  & \texttt{hist\_file}           & Tệp lớn hơn bộ nhớ: mỗi luồng tự đọc từng khối của tệp rồi đếm vào mảng cục bộ & Song song theo bin \\ \hline
+    –   & \texttt{hist\_local\_nopad}    & Như V3b nhưng không có khoảng đệm, chỉ dùng làm đối chứng ở mục~\ref{muc:khoangdem} & Song song theo bin \\ \hline
   \end{tabular}
 \end{table}
 
 
-\section{Bản tuần tự V0}\label{muc:v0}
+\section{Đếm tuần tự bằng một luồng (V0)}\label{muc:v0}
 
 V0 (bản tuần tự) duyệt mảng $x$ một lần. Phần cần cẩn thận là tính số bin, vì đầu vào có thể chạm biên
 hoặc không hợp lệ. Mã~\ref{ma:v0} gồm hàm tính số bin \texttt{bin\_of} và vòng lặp của V0.
@@ -70,7 +65,7 @@ cũng rất sát $B$, và phép kẹp bảo đảm chỉ số không bao giờ v
 Mọi phương án khác đều gọi chung \texttt{bin\_of}, nên khác biệt về thời gian chỉ đến từ cách cập nhật ô đếm.
 
 
-\section{Đồng bộ trực tiếp: V1 và V2}\label{muc:v1v2}
+\section{Đồng bộ khi nhiều luồng cùng ghi một mảng đếm (V1, V2)}\label{muc:v1v2}
 
 Hai phương án này giữ một mảng đếm chung và đồng bộ từng lần cộng. Cả hai thêm
 \texttt{parallel for schedule(static)} vào vòng lặp của V0, chỉ khác nhau ở cách bảo vệ phép cộng,
@@ -101,7 +96,7 @@ nhưng phép cộng thì thành tuần tự và cộng thêm chi phí vào, ra k
 cho thấy đồng bộ quá mức tốn kém đến đâu.
 
 
-\section{Mảng cục bộ: V3a và V3b}\label{muc:v3}
+\section{Mỗi luồng đếm vào mảng riêng rồi gộp kết quả (V3a, V3b)}\label{muc:v3}
 
 V3a và V3b cài đặt thiết kế ở mục~\ref{muc:goptacvu}. Một vùng nhớ liên tục \texttt{local} chứa $T$
 mảng cục bộ, mảng của luồng \texttt{t} bắt đầu ở vị trí \texttt{t * stride}, với \texttt{stride} là
@@ -141,7 +136,7 @@ tục. Hai hàm gọi chung một hàm con cho pha khởi tạo và pha đếm, 
 phản ánh cách gộp.
 
 
-\section{Reduction của OpenMP: V4}\label{muc:v4}
+\section{Gộp các mảng đếm bằng reduction của OpenMP (V4)}\label{muc:v4}
 
 V4 (reduction) dùng cùng ý tưởng mảng cục bộ, nhưng để OpenMP làm thay: mệnh đề \texttt{reduction} trên
 mảng yêu cầu OpenMP tạo cho mỗi luồng một bản riêng của \texttt{out}, rồi cộng các bản đó lại khi kết
@@ -167,7 +162,7 @@ trong \texttt{t\_compute}. Đây là lý do nhóm vẫn viết V3: V3 cho phép 
 cách đặt các mảng trong bộ nhớ.
 
 
-\section{Chia khối hai lượt: V5}\label{muc:v5}
+\section{Dồn dữ liệu theo dải bin trước khi đếm (V5)}\label{muc:v5}
 
 V5 cài đặt cách dồn dữ liệu theo dải bin ở mục~\ref{muc:goptacvu}, nhắm vào trường hợp V3 và V4 chậm
 nhất: $B$ lớn đến mức $T$ mảng cục bộ không còn vừa bộ đệm (mục~\ref{muc:sobin}). Các bin được chia
@@ -198,10 +193,10 @@ for (int k = 0; k < K; k++)
   \item \textbf{Quét tiền tố.} Một luồng duyệt bảng \texttt{cnt} theo thứ tự (dải, luồng) và đổi mỗi ô
         thành vị trí ghi đầu tiên. Bảng chỉ có $16 \times 64 = 1.024$ ô nên làm tuần tự là đủ nhanh;
         quét song song sẽ tốn chi phí đồng bộ nhiều hơn chính phép tính.
-  \item \textbf{Dồn theo dải.} Mỗi luồng đọc lại khối của mình và chép số bin của từng phần tử vào đoạn
+  \item {\sloppy\textbf{Dồn theo dải.} Mỗi luồng đọc lại khối của mình và chép số bin của từng phần tử vào đoạn
         của dải tương ứng trong mảng tạm \texttt{tmp}. Các đoạn không chồng lên nhau nên không cần đồng
         bộ. Bước 1 và bước 3 cùng dùng \texttt{schedule(static)} với cùng \texttt{n} trong cùng một vùng
-        song song, nên OpenMP bảo đảm mỗi luồng duyệt lại đúng các chỉ số đã đếm ở bước 1.
+        song song, nên OpenMP bảo đảm mỗi luồng duyệt lại đúng các chỉ số đã đếm ở bước 1.\par}
   \item \textbf{Đếm từng dải.} Luồng nhận dải $k$ đếm đoạn của dải đó vào \texttt{out}. Chỉ một luồng
         ghi vào 16.384 ô của dải, và 128 KiB này vừa bộ đệm L2.
 \end{itemize}
@@ -219,7 +214,7 @@ theo đường chia khối, dùng cho thí nghiệm và kiểm thử.
 
 
 
-\section{Dữ liệu lớn hơn bộ nhớ: V6}\label{muc:v6}
+\section{Đọc và đếm từng khối khi tệp lớn hơn bộ nhớ (V6)}\label{muc:v6}
 
 Các phương án V0–V5 đều cần toàn bộ mảng $x$ nằm trong RAM. Với $N = 10^9$, mảng này dài 3,73 GiB, và
 nhiều máy không còn đủ chỗ trống. V6 đọc dữ liệu thẳng từ tệp \texttt{.bin} theo từng khối, nên không
@@ -267,7 +262,7 @@ Do đọc từ tệp, V6 không dùng chung chữ ký \texttt{hist\_fn}: hàm nh
 trả về mã lỗi khi không mở được tệp hoặc tệp bị cụt.
 
 
-\section{Tránh chia sẻ giả}\label{muc:chiasegia}
+\section{Tránh chia sẻ giả giữa các mảng đếm riêng}\label{muc:chiasegia}
 
 Mỗi luồng có mảng riêng chưa có nghĩa là các luồng không cản trở nhau. Nếu $T$ mảng cục bộ nằm sát
 nhau và $B$ nhỏ, nhiều mảng sẽ rơi vào cùng một dòng đệm. Với $B = 4$, mỗi mảng dài $4 \times 8 = 32$
@@ -312,24 +307,22 @@ thử chính. Bảng~\ref{bang:kiemthu} tóm tắt các nhóm ca kiểm thử.
 \begin{table}[htbp]
   \centering
   \caption{Các ca kiểm thử và kết quả}\label{bang:kiemthu}
-  \begin{tabular}{L{3.2cm}L{9.2cm}L{1.4cm}}
-    \toprule
-    \textbf{Nhóm ca} & \textbf{Nội dung} & \textbf{Kết quả} \\
-    \midrule
-    Đáp án biết trước & 9 phần tử, 4 bin, có giá trị đúng biên 0,25; 0,5; 0,75. So với kết quả đếm tay & Đạt \\
-    Giá trị đặc biệt & NaN, $\pm$vô cùng, $\pm 10^{30}$, $-0$, $x$ sát 1, $x = 1$; $B$ từ 1 đến $2^{24}$ & Đạt \\
-    Kích thước biên & $n = 0$; $n = 12$ với $B$ từ 1 đến 17, gồm cả các giá trị không chia hết cho 8 & Đạt \\
+  \begin{tabular}{|L{3.1cm}|L{8.85cm}|L{1.7cm}|}
+    \hline
+    \textbf{Nhóm ca} & \textbf{Nội dung} & \textbf{Kết quả} \\ \hline
+    Đáp án biết trước & 9 phần tử, 4 bin, có giá trị đúng biên 0,25; 0,5; 0,75. So với kết quả đếm tay & Đạt \\ \hline
+    Giá trị đặc biệt & NaN, $\pm$vô cùng, $\pm 10^{30}$, $-0$, $x$ sát 1, $x = 1$; $B$ từ 1 đến $2^{24}$ & Đạt \\ \hline
+    Kích thước biên & $n = 0$; $n = 12$ với $B$ từ 1 đến 17, gồm cả các giá trị không chia hết cho 8 & Đạt \\ \hline
     Đối chiếu với V0 & $N = 10^6$, 6 phân phối, 6 giá trị $B$ từ 1 đến 1.048.576. So từng bin của V1, V2,
-                       V3a, V3b, V4, V5 và bản không đệm & Đạt \\
+                       V3a, V3b, V4, V5 và bản không đệm & Đạt \\ \hline
     Đường chia khối của V5 & $B$ = 65; 1.000; 70.001; $2^{16}+1$; $2^{20}$ (dải cuối thiếu), $n$ = 0, 1, 5, 40,
                        có NaN và vô cùng. Chạy thêm toàn bộ \texttt{test\_hist} với \texttt{HIST\_PART\_SHIFT=6}
-                       (dải 64 bin) để mọi ca có $B > 64$ ở trên đều đi qua đường chia khối & Đạt \\
+                       (dải 64 bin) để mọi ca có $B > 64$ ở trên đều đi qua đường chia khối & Đạt \\ \hline
     Đọc theo khối của V6 & 6 phân phối, 4 giá trị $B$, 5 kích thước khối, so từng bin với V0; tệp rỗng, tệp bị cụt,
-                       tệp không tồn tại & Đạt \\
-    Lỗi bộ nhớ & Chạy lại toàn bộ với AddressSanitizer và UndefinedBehaviorSanitizer (\texttt{make debug}) & Đạt \\
+                       tệp không tồn tại & Đạt \\ \hline
+    Lỗi bộ nhớ & Chạy lại toàn bộ với AddressSanitizer và UndefinedBehaviorSanitizer (\texttt{make debug}) & Đạt \\ \hline
     Tranh chấp dữ liệu & Chạy lại toàn bộ với ThreadSanitizer, biên dịch bằng Clang 18
-                         (\texttt{make tsan}, chạy trên CI). V6 được thêm sau, chưa chạy với công cụ này & Đạt \\
-    \bottomrule
+                         (\texttt{make tsan}, chạy trên CI). V6 được thêm sau, chưa chạy với công cụ này & Đạt \\ \hline
   \end{tabular}
 \end{table}
 
