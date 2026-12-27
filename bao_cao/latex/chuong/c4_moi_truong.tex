@@ -4,29 +4,25 @@
 % =====================================================================
 \chapter{MÔI TRƯỜNG VÀ PHƯƠNG PHÁP ĐO}\label{chuong:moitruong}
 
-Mọi số liệu ở Chương~\ref{chuong:ketqua} và Chương~\ref{chuong:tichvohuong} được đo trên cùng một máy, để các phương án so sánh được với nhau. Ngoại lệ duy nhất là E9, chạy trên máy của B; cấu hình và điều kiện đo riêng của nó nằm ở mục~\ref{muc:filelon}. Ngoài E9, các máy khác của nhóm chỉ dùng để viết mã, kiểm thử và chạy thử.
-
 \section{Phần cứng và phần mềm}\label{muc:phancung}
 
-Bảng~\ref{bang:mayDo} ghi cấu hình của máy đo.
+Các thí nghiệm E1–E8 được đo trên cùng một máy, để các phương án so sánh được với nhau. Bảng~\ref{bang:mayDo} ghi cấu hình của máy này. Riêng E9 chạy trên máy của B, có cấu hình và điều kiện đo ở mục~\ref{muc:filelon}. Ngoài E9, các máy khác của nhóm chỉ dùng để viết mã, kiểm thử và chạy thử.
 
 \begin{table}[htbp]
   \centering
   \caption{Cấu hình máy đo}\label{bang:mayDo}
-  \begin{tabular}{L{3.9cm}L{10.1cm}}
-    \toprule
-    \textbf{Thành phần} & \textbf{Thông số} \\
-    \midrule
-    CPU & Intel Core Ultra 7 155H \\
-    Lõi vật lý & 6 P-core (2 luồng mỗi lõi), 8 E-core, 2 LP E-core: 16 lõi, 22 luồng phần cứng \\
-    Lõi WSL2 nhìn thấy & 11 lõi, mỗi lõi 2 luồng (cấu trúc ảo, xem mục~\ref{muc:hanchedo}) \\
-    Bộ nhớ đệm (WSL2 báo) & L1d 48 KiB mỗi lõi; L2 tổng 22 MiB; L3 chung 24 MiB \\
-    RAM & 15,5 GiB, trong đó WSL2 được cấp 7,8 GiB (thêm 8 GiB swap) \\
-    Hệ điều hành & Windows 11 Home 10.0.26300; WSL2, nhân Linux 6.18.58.1; Ubuntu 24.04.5 LTS \\
-    Trình biên dịch & GCC 13.3.0, GNU Make 4.3 \\
-    OpenMP & GCC khai báo OpenMP 4.5 (\texttt{\_OPENMP = 201511}) \\
-    Cờ biên dịch & \texttt{-std=c11 -O3 -march=native -fopenmp -Wall -Wextra} \\
-    \bottomrule
+  \begin{tabular}{|L{3.9cm}|L{10.1cm}|}
+    \hline
+    \textbf{Thành phần} & \textbf{Thông số} \\ \hline
+    CPU & Intel Core Ultra 7 155H \\ \hline
+    Lõi vật lý & 6 P-core (2 luồng mỗi lõi), 8 E-core, 2 LP E-core: 16 lõi, 22 luồng phần cứng \\ \hline
+    Lõi WSL2 nhìn thấy & 11 lõi, mỗi lõi 2 luồng (cấu trúc ảo, xem mục~\ref{muc:hanchedo}) \\ \hline
+    Bộ nhớ đệm (WSL2 báo) & L1d 48 KiB mỗi lõi; L2 tổng 22 MiB; L3 chung 24 MiB \\ \hline
+    RAM & 15,5 GiB, trong đó WSL2 được cấp 7,8 GiB (thêm 8 GiB swap) \\ \hline
+    Hệ điều hành & Windows 11 Home 10.0.26300; WSL2, nhân Linux 6.18.58.1; Ubuntu 24.04.5 LTS \\ \hline
+    Trình biên dịch & GCC 13.3.0, GNU Make 4.3 \\ \hline
+    OpenMP & GCC khai báo OpenMP 4.5 (\texttt{\_OPENMP = 201511}) \\ \hline
+    Cờ biên dịch & \texttt{-std=c11 -O3 -march=native -fopenmp -Wall -Wextra} \\ \hline
   \end{tabular}
 \end{table}
 
@@ -39,18 +35,16 @@ Dữ liệu do chương trình tự sinh bằng bộ sinh số splitmix64 và xo
 \begin{table}[htbp]
   \centering
   \caption{Các phân phối dữ liệu thử nghiệm}\label{bang:phanphoi}
-  \begin{tabular}{L{1.9cm}L{5.9cm}L{5.8cm}}
-    \toprule
-    \textbf{Tên} & \textbf{Cách sinh} & \textbf{Phân bố vào các bin} \\
-    \midrule
-    \texttt{uniform} & Đều trên $[0, 1)$, $x = k/2^{24}$ với $k$ nguyên ngẫu nhiên & Các bin nhận số phần tử gần bằng nhau \\
-    \texttt{normal} & Tổng 12 biến đều, đưa về $\mu = 0{,}5$, $\sigma = 0{,}05$; nằm trong $[0{,}2;\ 0{,}8]$ & Dồn vào giữa; với $B = 16$, bin 7 và bin 8 mỗi bin khoảng 39\% \\
-    \texttt{zipf1.1} & Luật Zipf $s = 1{,}1$ trên $2^{20}$ hạng & Bin 0 khoảng 17\% với $B = 16$, 12\% với $B \geq 256$ \\
-    \texttt{zipf1.5} & Luật Zipf $s = 1{,}5$ trên $2^{20}$ hạng & Bin 0 khoảng 40\% với $B = 16$, 38\% với $B \geq 256$ \\
-    \texttt{onebin} & Mọi phần tử bằng 0,3 & Tất cả vào một bin \\
-    \texttt{sorted} & Dữ liệu \texttt{uniform} cùng hạt giống, sắp xếp tăng dần & Như \texttt{uniform}, nhưng các phần tử cạnh nhau thường cùng bin \\
-    Ảnh PGM & Ảnh xám 8 bit, sáng dần từ trên xuống (mức 32 đến 224) cộng nhiễu; cạnh 1024, 4096, 16384 & Mỗi dải hàng dồn vào một nhóm mức xám gần nhau \\
-    \bottomrule
+  \begin{tabular}{|L{1.9cm}|L{5.9cm}|L{5.8cm}|}
+    \hline
+    \textbf{Tên} & \textbf{Cách sinh} & \textbf{Phân bố vào các bin} \\ \hline
+    \texttt{uniform} & Đều trên $[0, 1)$, $x = k/2^{24}$ với $k$ nguyên ngẫu nhiên & Các bin nhận số phần tử gần bằng nhau \\ \hline
+    \texttt{normal} & Tổng 12 biến đều, đưa về $\mu = 0{,}5$, $\sigma = 0{,}05$; nằm trong $[0{,}2;\ 0{,}8]$ & Dồn vào giữa; với $B = 16$, bin 7 và bin 8 mỗi bin khoảng 39\% \\ \hline
+    \texttt{zipf1.1} & Luật Zipf $s = 1{,}1$ trên $2^{20}$ hạng & Bin 0 khoảng 17\% với $B = 16$, 12\% với $B \geq 256$ \\ \hline
+    \texttt{zipf1.5} & Luật Zipf $s = 1{,}5$ trên $2^{20}$ hạng & Bin 0 khoảng 40\% với $B = 16$, 38\% với $B \geq 256$ \\ \hline
+    \texttt{onebin} & Mọi phần tử bằng 0,3 & Tất cả vào một bin \\ \hline
+    \texttt{sorted} & Dữ liệu \texttt{uniform} cùng hạt giống, sắp xếp tăng dần & Như \texttt{uniform}, nhưng các phần tử cạnh nhau thường cùng bin \\ \hline
+    Ảnh PGM & Ảnh xám 8 bit, sáng dần từ trên xuống (mức 32 đến 224) cộng nhiễu; cạnh 1024, 4096, 16384 & Mỗi dải hàng dồn vào một nhóm mức xám gần nhau \\ \hline
   \end{tabular}
 \end{table}
 
@@ -65,16 +59,14 @@ Dữ liệu số được sinh thẳng trong bộ nhớ, thời gian sinh không
 \begin{table}[htbp]
   \centering
   \caption{Các pha thời gian được đo}\label{bang:cacpha}
-  \begin{tabular}{L{2.6cm}L{11.4cm}}
-    \toprule
-    \textbf{Pha} & \textbf{Nội dung} \\
-    \midrule
-    \texttt{t\_io} & Đọc tệp: ảnh ở E5, tệp \texttt{.bin} ở E9 \\
-    \texttt{t\_conv} & Đổi ảnh 8 bit sang số thực $x = p/256$ (chỉ có ở E5) \\
-    \texttt{t\_init} & Cấp phát và xóa mảng đếm, kể cả các mảng cục bộ của V3a và V3b \\
-    \texttt{t\_compute} & Vòng lặp đếm. Với V4, pha này gồm cả việc tạo và gộp các bản sao, do OpenMP tự làm. Với V5, pha này gồm cả bốn bước \\
-    \texttt{t\_merge} & Gộp các mảng cục bộ (chỉ có ở V3a, V3b và V6) \\
-    \bottomrule
+  \begin{tabular}{|L{2.6cm}|L{11.4cm}|}
+    \hline
+    \textbf{Pha} & \textbf{Nội dung} \\ \hline
+    \texttt{t\_io} & Đọc tệp: ảnh ở E5, tệp \texttt{.bin} ở E9 \\ \hline
+    \texttt{t\_conv} & Đổi ảnh 8 bit sang số thực $x = p/256$ (chỉ có ở E5) \\ \hline
+    \texttt{t\_init} & Cấp phát và xóa mảng đếm, kể cả các mảng cục bộ của V3a và V3b \\ \hline
+    \texttt{t\_compute} & Vòng lặp đếm. Với V4, pha này gồm cả việc tạo và gộp các bản sao, do OpenMP tự làm. Với V5, pha này gồm cả bốn bước \\ \hline
+    \texttt{t\_merge} & Gộp các mảng cục bộ (chỉ có ở V3a, V3b và V6) \\ \hline
   \end{tabular}
 \end{table}
 
@@ -95,20 +87,18 @@ Bảng~\ref{bang:thinghiem} tóm tắt chín thí nghiệm. Ở các thí nghi�
 \begin{table}[htbp]
   \centering
   \caption{Các thí nghiệm E1–E9}\label{bang:thinghiem}
-  \begin{tabular}{L{0.8cm}L{3.3cm}L{3.5cm}L{5.7cm}}
-    \toprule
-    & \textbf{Mục tiêu} & \textbf{Cố định} & \textbf{Thay đổi} \\
-    \midrule
-    E1 & Tăng tốc theo số luồng & $B = 256$ & $T$; $N = 10^6, 10^7, 10^8$; \texttt{uniform}, \texttt{zipf1.5}; V0–V4 \\
-    E2 & Ảnh hưởng của số bin & \texttt{uniform}, $T = 16$ & $B$ = 16, 256, 4.096, 65.536, 1.048.576; $N = 10^6, 10^7, 10^8$; V0, V1, V3a, V3b, V4 \\
-    E3 & Tranh chấp theo phân phối & $N = 10^8$, $T = 16$ & 6 phân phối; $B$ = 16, 256, 65.536; V0, V1, V3b, V4 \\
-    E4 & Thời gian từng pha & \texttt{uniform}, $N = 10^8$, $T = 16$ & $B$ như E2; V3a, V3b, V4 \\
-    E5 & Histogram ảnh & $B = 256$ & $T$; ảnh $1024^2$, $4096^2$, $16384^2$; V0, V1, V3b \\
-    E6 & Tích vô hướng & Vector \texttt{float}, dữ liệu đều & $T$; 6 giá trị $N$ từ $10^4$ đến $10^8$; D0–D5, D3b \\
-    E7 & Tác dụng của khoảng đệm & \texttt{uniform}, $N = 10^8$ & $T$; $B$ = 1, 4, 16, 256; V3b có và không có khoảng đệm \\
-    E8 & Số bin rất lớn & $T = 16$ & $B$ = 65.536, 131.072, 262.144, 1.048.576, 4.194.304; $N = 10^7, 10^8$; 4 phân phối; V0, V1, V3b, V4, V5 \\
-    E9 & Tệp lớn hơn bộ nhớ trống (máy của B) & \texttt{uniform}, $N = 10^9$, $B = 256$ & $T$ với khối $2^{20}$ phần tử; khối từ $2^{14}$ đến $2^{22}$ phần tử với $T = 16$ (E9K); V6 \\
-    \bottomrule
+  \begin{tabular}{|L{0.79cm}|L{3.27cm}|L{3.47cm}|L{5.66cm}|}
+    \hline
+    & \textbf{Mục tiêu} & \textbf{Cố định} & \textbf{Thay đổi} \\ \hline
+    E1 & Tăng tốc theo số luồng & $B = 256$ & $T$; $N = 10^6, 10^7, 10^8$; \texttt{uniform}, \texttt{zipf1.5}; V0–V4 \\ \hline
+    E2 & Ảnh hưởng của số bin & \texttt{uniform}, $T = 16$ & $B$ = 16, 256, 4.096, 65.536, 1.048.576; $N = 10^6, 10^7, 10^8$; V0, V1, V3a, V3b, V4 \\ \hline
+    E3 & Tranh chấp theo phân phối & $N = 10^8$, $T = 16$ & 6 phân phối; $B$ = 16, 256, 65.536; V0, V1, V3b, V4 \\ \hline
+    E4 & Thời gian từng pha & \texttt{uniform}, $N = 10^8$, $T = 16$ & $B$ như E2; V3a, V3b, V4 \\ \hline
+    E5 & Histogram ảnh & $B = 256$ & $T$; ảnh $1024^2$, $4096^2$, $16384^2$; V0, V1, V3b \\ \hline
+    E6 & Tích vô hướng & Vector \texttt{float}, dữ liệu đều & $T$; 6 giá trị $N$ từ $10^4$ đến $10^8$; D0–D5, D3b \\ \hline
+    E7 & Tác dụng của khoảng đệm & \texttt{uniform}, $N = 10^8$ & $T$; $B$ = 1, 4, 16, 256; V3b có và không có khoảng đệm \\ \hline
+    E8 & Số bin lớn & $T = 16$ & $B$ = 65.536, 131.072, 262.144, 1.048.576, 4.194.304; $N = 10^7, 10^8$; 4 phân phối; V0, V1, V3b, V4, V5 \\ \hline
+    E9 & Tệp lớn hơn bộ nhớ trống (máy của B) & \texttt{uniform}, $N = 10^9$, $B = 256$ & $T$ với khối $2^{20}$ phần tử; khối từ $2^{14}$ đến $2^{22}$ phần tử với $T = 16$ (E9K); V6 \\ \hline
   \end{tabular}
 \end{table}
 
@@ -142,15 +132,13 @@ trong đó $t$ tính bằng giây và $m$ là số byte đọc cho mỗi phần 
 \begin{table}[htbp]
   \centering
   \caption{Các lô đo dùng trong báo cáo}\label{bang:lodo}
-  \begin{tabular}{L{4.6cm}L{3.4cm}L{3.4cm}}
-    \toprule
-    \textbf{Thí nghiệm} & \textbf{Ngày đo} & \textbf{Commit} \\
-    \midrule
-    E1, E6 & 01/12/2026 & \texttt{4bbe8f4} \\
-    E2, E3, E4, E5, E7 & 03/12/2026 & \texttt{8f1c736} \\
-    E8, E8K & 06/12/2026 & \texttt{7304ff2} \\
-    E9, E9K (máy của B) & 25/12/2026 & \texttt{5a44dd7}, thêm V6 \\
-    \bottomrule
+  \begin{tabular}{|L{4.6cm}|L{3.4cm}|L{3.4cm}|}
+    \hline
+    \textbf{Thí nghiệm} & \textbf{Ngày đo} & \textbf{Commit} \\ \hline
+    E1, E6 & 01/12/2026 & \texttt{4bbe8f4} \\ \hline
+    E2, E3, E4, E5, E7 & 03/12/2026 & \texttt{8f1c736} \\ \hline
+    E8, E8K & 06/12/2026 & \texttt{7304ff2} \\ \hline
+    E9, E9K (máy của B) & 25/12/2026 & \texttt{5a44dd7}, thêm V6 \\ \hline
   \end{tabular}
 \end{table}
 

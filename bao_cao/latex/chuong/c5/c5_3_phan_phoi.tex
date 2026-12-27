@@ -1,6 +1,6 @@
 % Mục 5.3 Tranh chấp theo phân phối (E3) — Người viết: A – Hiếu · 2 trang
 % Số liệu: results/raw/E3_20261203-192900.csv, trung vị 7 lần đo
-\section{Tranh chấp theo phân phối}\label{muc:phanphoi}
+\section{Ảnh hưởng của phân phối dữ liệu đến tranh chấp}\label{muc:phanphoi}
 
 \textbf{Câu hỏi.} Phân phối và thứ tự của dữ liệu ảnh hưởng thế nào đến từng phương án?
 
@@ -11,17 +11,15 @@
 \begin{table}[htbp]
   \centering
   \caption{Thời gian của V1 (ms) và tỉ số so với V0 (trong ngoặc), E3, N = $10^8$, 16 luồng}\label{bang:atomicphanphoi}
-  \begin{tabular}{L{2.6cm}R{3.3cm}R{3.3cm}R{3.3cm}}
-    \toprule
-    \textbf{Phân phối} & \textbf{B = 16} & \textbf{B = 256} & \textbf{B = 65.536} \\
-    \midrule
-    Đều        & 1.993 (18,5) & 655 (5,3)    & 152 (1,3) \\
-    Chuẩn      & 2.523 (22,6) & 1.341 (10,8) & 157 (1,3) \\
-    Zipf 1,1   & 2.184 (16,7) & 910 (7,1)    & 621 (3,3) \\
-    Zipf 1,5   & 1.863 (13,7) & 1.709 (10,9) & 1.382 (8,9) \\
-    Một bin    & 2.334 (17,5) & 2.127 (17,9) & 2.240 (16,3) \\
-    Đã sắp xếp & 1.080 (8,6)  & 68 (0,6)     & 71 (0,5) \\
-    \bottomrule
+  \begin{tabular}{|L{2.6cm}|R{3.3cm}|R{3.3cm}|R{3.3cm}|}
+    \hline
+    \textbf{Phân phối} & \textbf{B = 16} & \textbf{B = 256} & \textbf{B = 65.536} \\ \hline
+    Đều        & 1.993 (18,5) & 655 (5,3)    & 152 (1,3) \\ \hline
+    Chuẩn      & 2.523 (22,6) & 1.341 (10,8) & 157 (1,3) \\ \hline
+    Zipf 1,1   & 2.184 (16,7) & 910 (7,1)    & 621 (3,3) \\ \hline
+    Zipf 1,5   & 1.863 (13,7) & 1.709 (10,9) & 1.382 (8,9) \\ \hline
+    Một bin    & 2.334 (17,5) & 2.127 (17,9) & 2.240 (16,3) \\ \hline
+    Đã sắp xếp & 1.080 (8,6)  & 68 (0,6)     & 71 (0,5) \\ \hline
   \end{tabular}
 \end{table}
 
