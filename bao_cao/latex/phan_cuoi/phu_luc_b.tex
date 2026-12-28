@@ -1,8 +1,8 @@
 % Phụ lục B. Sử dụng AI — Người viết: A – Hiếu
-% Nguồn: docs/ai_log/hieu.md (chép nguyên văn), docs/ai_log/hiep.md (tóm tắt)
+% Nguồn: docs/ai_log/hieu.md (chép nguyên văn), docs/ai_log/hiep.md (B1–B6)
 \phuluc{B}{Sử dụng AI}
 
-Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_log/} của kho mã. Bảng~\ref{bang:aihieu1} và Bảng~\ref{bang:aihieu2} là hai mục trong nhật ký của Hiếu, Bảng~\ref{bang:aihiep} tóm tắt nhật ký của Hiệp. Các mục đến B13 dùng Claude Opus 5.5, mục B14 dùng Claude Opus 5.6. Bảng~\ref{bang:aihuy1} và Bảng~\ref{bang:aihuy2} là hai mục trong nhật ký của Huy.
+Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_log/} của kho mã. Bảng~\ref{bang:aihieu1} và Bảng~\ref{bang:aihieu2} là hai mục trong nhật ký của Hiếu, các bảng từ Bảng~\ref{bang:aihiep1} đến Bảng~\ref{bang:aihiep6} là sáu mục trong nhật ký của Hiệp. Bảng~\ref{bang:aihuy1} và Bảng~\ref{bang:aihuy2} là hai mục trong nhật ký của Huy.
 
 \begin{table}[H]
   \centering
@@ -34,19 +34,85 @@ Nhật ký sử dụng AI của nhóm nằm trong thư mục \texttt{docs/ai\_lo
 
 \begin{table}[H]
   \centering
-  \caption{Tóm tắt nhật ký của Hiệp}\label{bang:aihiep}
-  \begin{tabular}{|L{1.2cm}|L{1.6cm}|L{10.8cm}|}
+  \caption{Nhật ký B1}\label{bang:aihiep1}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
     \hline
-    \textbf{Mục} & \textbf{Ngày} & \textbf{Nội dung AI hỗ trợ} \\ \hline
-    – & 18/11 & Kiểm tra môi trường WSL, ghi cấu hình máy, viết phần cài đặt trong README \\ \hline
-    B7 & 18/11 & Viết bản tuần tự V0 và các ca kiểm thử của V0 \\ \hline
-    B8 & 21/11 & Viết V3a và kiểm thử đối chiếu với V0 \\ \hline
-    B9 & 21/11 & Sửa hàm \texttt{bin\_of} cho các giá trị NaN, vô cùng và rất lớn \\ \hline
-    B10 & 21/11 & Giải thích mã và chia sẻ giả, không sinh mã \\ \hline
-    B11 & 22/11 & Chỉ ra bản V3b tự viết vẫn gộp tuần tự, sửa thành gộp song song theo bin \\ \hline
-    B12 & 22/11 & Viết V4 với bản sao đặt trên heap \\ \hline
-    B13 & 06/12 & Tìm hiểu cách dồn dữ liệu theo dải bin khi số bin lớn; hỗ trợ cài đặt V5: đề xuất thuật toán, viết \texttt{hist\_partition} và kiểm thử đối chiếu với V0 \\ \hline
-    B14 & 25/12 & Tìm hiểu cách đọc và đếm theo khối khi tệp lớn hơn bộ nhớ; hỗ trợ cài đặt V6: viết \texttt{hist\_file} và kiểm thử đối chiếu với V0 \\ \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 18/11/2026 \\ \hline
+    Người sử dụng & Hiệp \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & kiểm tra môi trường WSL, ghi cấu hình máy đo (docs/machine2.md), viết lại phần cài đặt và kiểm tra trong README.md; số liệu cấu hình lấy từ các lệnh Hiệp tự chạy (lscpu, free, gcc -{}-version, nproc) \\ \hline
+    Tóm tắt prompt & Hướng dẫn cách cài đặt và kiểm tra môi trường; ghi lại cấu hình máy. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nhật ký B2}\label{bang:aihiep2}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 18/11/2026 \\ \hline
+    Người sử dụng & Hiệp \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & hỗ trợ viết bản tuần tự V0 hist\_seq và kiểm thử tests/test\_hist.c (ca biết trước đáp án, giá trị biên, n = 0, một bin, dữ liệu đều $10^{6}$ phần tử với B đến $2^{20}$) \\ \hline
+    Tóm tắt prompt & Giải thích src/hist/hist\_seq.c; viết test\_hist.c. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nhật ký B3}\label{bang:aihiep3}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 21/11/2026 \\ \hline
+    Người sử dụng & Hiệp \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & viết V3a hist\_local\_serial: mỗi luồng đếm vào một mảng cục bộ có đệm 64 byte, sau đó một luồng gộp tuần tự; thêm hai kiểm thử đối chiếu với V0 \\ \hline
+    Tóm tắt prompt & Thiết kế V3a theo kiểu mỗi luồng tính histogram cục bộ, và một luồng gộp tuần tự. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nhật ký B4}\label{bang:aihiep4}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 22/11/2026 \\ \hline
+    Người sử dụng & Hiệp \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & kiểm tra bản V3b hist\_local\_parmerge Hiệp tự viết; AI chỉ ra bước gộp vẫn chạy tuần tự như V3a và sửa thành gộp song song theo bin, mỗi bin chỉ do một luồng ghi \\ \hline
+    Tóm tắt prompt & Hỏi AI bản V3b tự viết đã đúng bước gộp song song chưa. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nhật ký B5}\label{bang:aihiep5}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 06/12/2026 \\ \hline
+    Người sử dụng & Hiệp \\ \hline
+    Công cụ/mô hình & Claude Opus 5.5 \\ \hline
+    Mục đích & tìm hiểu cách xử lý khi số bin lớn, các mảng cục bộ không còn vừa bộ nhớ đệm; AI đề xuất cách dồn dữ liệu theo dải bin trước khi đếm, viết V5 hist\_partition, kiểm thử đối chiếu với V0 và kịch bản đo E8, E8K \\ \hline
+    Tóm tắt prompt & Tìm hiểu những phương pháp xử lý khi số bin quá lớn; hỏi bước đếm theo dải khác gì tính thẳng ra bin, ngưỡng của V5 là gì; yêu cầu sửa và soạn thí nghiệm E8. \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Nhật ký B6}\label{bang:aihiep6}
+  \begin{tabular}{|L{3.4cm}|L{10.6cm}|}
+    \hline
+    \textbf{Mục} & \textbf{Nội dung} \\ \hline
+    Thời gian & 25/12/2026 \\ \hline
+    Người sử dụng & Hiệp \\ \hline
+    Công cụ/mô hình & Claude Opus 5.6 \\ \hline
+    Mục đích & tìm hiểu cách xử lý khi tệp dữ liệu lớn hơn bộ nhớ; AI giải thích cách đọc và đếm theo khối, viết V6 hist\_file, kiểm thử đối chiếu với V0, phần đọc tệp lớn và phần sinh tệp lớn hơn RAM \\ \hline
+    Tóm tắt prompt & Hỏi cách xử lý khi dữ liệu không vừa RAM và cách đó có song song hóa được không; yêu cầu cài bản V6: mỗi luồng tự nạp từng khối từ tệp vào RAM rồi đếm vào histogram cục bộ của mình. \\ \hline
   \end{tabular}
 \end{table}
 
